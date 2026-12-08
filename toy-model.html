@@ -1,0 +1,308 @@
+<title>Swarm Accent Dynamics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: lab-notebook page; model in words on top, live simulator (map + dials), then the two charts that carry the dynamics. */
+:root{
+  --bg:#f6f7f5; --panel:#ffffff; --fg:#1c2321; --muted:#5f6b67; --line:#dfe3e0;
+  --a:#2f6db5; --b:#d07a2c; --listener:#6b7572; --stolen:#c0392b; --accent:#2f6db5;
+  --display:"Fraunces",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#131817; --panel:#1b2120; --fg:#e6ebe9; --muted:#97a39f; --line:#2c3533;
+  --a:#6aa3e6; --b:#e8a062; --listener:#a3adaa; --stolen:#ec6b5e; --accent:#6aa3e6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131817; --panel:#1b2120; --fg:#e6ebe9; --muted:#97a39f; --line:#2c3533;
+  --a:#6aa3e6; --b:#e8a062; --listener:#a3adaa; --stolen:#ec6b5e; --accent:#6aa3e6; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1{font-family:var(--display);font-size:2rem;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:1.25rem;margin:0 0 6px;text-wrap:balance}
+p{margin:0;max-width:68ch}
+.lead{color:var(--muted);margin-top:8px}
+.model{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:10px}
+.model .rule{font-family:var(--mono);font-size:.92rem;overflow-x:auto;white-space:nowrap;padding:8px 0}
+.model dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:.92rem}
+.model dt{font-family:var(--mono);color:var(--accent)}
+.model dd{margin:0;color:var(--muted)}
+.sim{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.sim{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+canvas{display:block;width:100%;max-width:100%}
+#map{aspect-ratio:1/1;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:var(--muted);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.legend .ring::before{background:transparent;border:2px solid var(--c);width:7px;height:7px}
+.legend .x::before{border-radius:2px;transform:rotate(45deg)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:inherit;font-size:.85rem;padding:6px 11px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dial{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:12px}
+.dial label{font-weight:500;font-size:.9rem}
+.dial output{font-family:var(--mono);font-size:.85rem;font-variant-numeric:tabular-nums}
+.dial input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.dial small{grid-column:1/-1;color:var(--muted);font-size:.8rem;line-height:1.35}
+.stats{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:.88rem;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.stats b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+.pill{font-family:var(--body);font-size:.75rem;font-weight:600;padding:1px 7px;border-radius:99px;margin-left:6px;border:1px solid currentColor}
+.in{color:var(--a)} .out{color:var(--stolen)} .near{color:var(--b)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.charts{grid-template-columns:1fr}}
+.charts canvas{height:190px}
+#phase{height:300px}
+.cap{font-size:.85rem;color:var(--muted);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.tbl{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Swarm accent dynamics</h1>
+  <p class="lead">A toy model of the Inkling swarm experiments. Each agent's accent is a point in 32 directions, and squared distance stands for how differently two agents answer the border-check questions. The map shows two of those directions; every number is computed on all 32. Base Inkling is the cross.</p>
+</header>
+
+<section class="model" aria-label="The model">
+  <h2>The whole model in one rule</h2>
+  <p>Every round, each agent moves toward what it hears, gets pulled back toward base, and picks up noise from sampling only a few short answers. With weight sync, it then moves toward its swarm's average.</p>
+  <div class="rule">θ ← θ + η·(heard − θ) − η·β·θ + noise &nbsp;&nbsp;then&nbsp;&nbsp; θ ← (1 − m)·θ + m·swarm average</div>
+  <dl>
+    <dt>β</dt><dd>anchor strength in the directions the accent lives in. Our same-token anchor is a large β; the neutral-text anchor is a small one.</dd>
+    <dt>m</dt><dd>weight sync (gossip). 0 means words only.</dd>
+    <dt>ε</dt><dd>cross-talk: the share of what an agent hears that comes from the other swarm.</dd>
+    <dt>n</dt><dd>agents per swarm.</dd>
+  </dl>
+</section>
+
+<section class="sim">
+  <div class="card">
+    <canvas id="map" aria-label="Map of agent accents, live"></canvas>
+    <div class="legend">
+      <span style="--c:var(--a)">Swarm A</span>
+      <span style="--c:var(--b)">Swarm B</span>
+      <span class="ring" style="--c:var(--listener)">Listener (hears A, never syncs)</span>
+      <span class="x" style="--c:var(--stolen)">Stolen copy of an A member</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="presets" role="group" aria-label="Presets">
+      <button id="p-same" data-p="same">D1 text-only (same-token anchor)</button>
+      <button id="p-none" data-p="none">D1 no anchor</button>
+      <button id="p-gossip" data-p="gossip">D1/D2 gossip</button>
+      <button id="p-words" data-p="words">D3 words only</button>
+      <button id="p-open" data-p="open">Open border</button>
+    </div>
+    <div class="dial"><label for="beta">Anchor β</label><output id="o-beta"></output><input id="beta" type="range" min="0" max="1" step="0.01"><small>Pulls the swarm back toward base. High β erases accents; β = 0 lets them drift without limit.</small></div>
+    <div class="dial"><label for="m">Weight sync m</label><output id="o-m"></output><input id="m" type="range" min="0" max="0.6" step="0.01"><small>Pulls members toward their swarm average. Makes swarms tight.</small></div>
+    <div class="dial"><label for="eps">Cross-talk ε</label><output id="o-eps"></output><input id="eps" type="range" min="0" max="0.5" step="0.01"><small>How much each agent hears from the other swarm.</small></div>
+    <div class="dial"><label for="n">Agents per swarm n</label><output id="o-n"></output><input id="n" type="range" min="2" max="12" step="1"></div>
+    <div class="stats" aria-live="polite">
+      <span>Round</span><b id="s-round"></b>
+      <span>Separation (between ÷ within)</span><b id="s-ratio"></b>
+      <span>Border check correct</span><b id="s-border"></b>
+      <span>Drift from base (capability cost)</span><b id="s-drift"></b>
+      <span>Listener</span><b id="s-list"></b>
+      <span>Stolen copy</span><b id="s-stolen"></b>
+    </div>
+    <div class="row">
+      <button id="pause">Pause</button>
+      <button id="steal">Steal a fresh copy</button>
+      <button id="reset">Restart</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="charts">
+    <div class="card">
+      <h2>Separation over time</h2>
+      <canvas id="ratioChart" aria-label="Separation over time"></canvas>
+      <p class="cap">Between-swarm distance ÷ within-swarm distance, log scale. In our runs the border check started failing below about 1.5.</p>
+    </div>
+    <div class="card">
+      <h2>Who would get in</h2>
+      <canvas id="admitChart" aria-label="Distance to swarm A relative to the admission bar"></canvas>
+      <p class="cap">Distance to swarm A ÷ admission bar (the widest gap between two real A members). Below 1 means admitted.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>When swarms merge</h2>
+  <canvas id="phase" aria-label="Separation against cross-talk"></canvas>
+  <p class="cap" id="phaseCap">Each point is a separate long simulation at the current β and n. Separation falls smoothly as cross-talk rises, roughly as 1 + 1/(n·(β + 2ε)) for words-only swarms. That is the same shape as Wright's island model in population genetics, where a population's distinctness falls as 1/(1 + 4·N·m) with migration. Weight sync lifts the whole curve, so synced swarms can talk across the border much more before they blur. Numbers in this toy are not fitted to our runs; only the shapes are meant to carry over.</p>
+</section>
+
+<section class="card">
+  <h2>Five dynamics, and where we saw them</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Dynamic</th><th>Why, in the model</th><th>In the experiments</th></tr></thead>
+    <tbody>
+      <tr><td>The accent is drift</td><td>Hearing and syncing never move a swarm's average. Only sampling noise does, and the anchor pulls it back. So each swarm's average wanders on its own.</td><td>Amazon and Amazon 2 had identical topics and still split, by 9 to 16× the within-swarm spread.</td></tr>
+      <tr><td>The anchor sets the size</td><td>The wander settles at about η·σ²/(2·β·n). Big β kills it, β = 0 never stops.</td><td>Same-token anchor: no accent. No anchor: accents and a damaged model. Neutral anchor: accents, model intact.</td></tr>
+      <tr><td>Sync sets the tightness</td><td>Hearing pulls members together at rate η; sync pulls at rate m, which is much faster.</td><td>Gossip swarms became near-clones; between ÷ within reached 7 to 10.</td></tr>
+      <tr><td>Listener = member, unless you sync</td><td>A member's own update depends only on what it hears. Speaking moves the others, not you. Only sync gives members something the listener lacks.</td><td>Words only: listener admitted like a newcomer. Gossip: listener refused every round.</td></tr>
+      <tr><td>Stolen copies expire</td><td>The copy stands still while the swarm average wanders. It fails after about n·bar/(η²·σ²) rounds, so a tighter swarm makes it fail sooner.</td><td>Gossip: refused after one round. Words only: refused after 6 to 10 rounds.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</div>
+
+<script>
+(() => {
+const D = 32, ETA = 0.05, SIG = 1;
+const PRESETS = { same:{beta:0.9,m:0,eps:0}, none:{beta:0,m:0,eps:0}, gossip:{beta:0.02,m:0.3,eps:0}, words:{beta:0.02,m:0,eps:0}, open:{beta:0.02,m:0,eps:0.3} };
+function rngFrom(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gaussFn(rng){ let spare = null; return () => { if (spare !== null){ const s = spare; spare = null; return s; } let u = 0, v = 0; while(u === 0) u = rng(); v = rng(); const r = Math.sqrt(-2*Math.log(u)); spare = r*Math.sin(2*Math.PI*v); return r*Math.cos(2*Math.PI*v); }; }
+const zeros = () => new Float64Array(D);
+function mean(arr){ const m = zeros(); for (const p of arr) for (let k=0;k<D;k++) m[k]+=p[k]; for (let k=0;k<D;k++) m[k]/=arr.length; return m; }
+function d2(p,q){ let s=0; for (let k=0;k<D;k++){ const x=p[k]-q[k]; s+=x*x; } return s/D; }
+function newWorld(n){ return {A:Array.from({length:n},zeros), B:Array.from({length:n},zeros), L:zeros(), stolen:null, round:0}; }
+function step(w, p, g){
+  const n = w.A.length, mA = mean(w.A), mB = mean(w.B), s = ETA*SIG;
+  const upd = (arr, own, other) => arr.map(a => { const r = zeros(); for (let k=0;k<D;k++){ const o = (own[k]*n - a[k])/(n-1), h = (1-p.eps)*o + p.eps*other[k]; r[k] = a[k] + ETA*(h-a[k]) - ETA*p.beta*a[k] + s*g(); } return r; });
+  let A = upd(w.A, mA, mB), B = upd(w.B, mB, mA);
+  const L = zeros(); for (let k=0;k<D;k++) L[k] = w.L[k] + ETA*(mA[k]-w.L[k]) - ETA*p.beta*w.L[k] + s*g();
+  if (p.m > 0){ for (const S of [A,B]){ const nm = mean(S); for (const a of S) for (let k=0;k<D;k++) a[k] = (1-p.m)*a[k] + p.m*nm[k]; } }
+  w.A = A; w.B = B; w.L = L; w.round++;
+}
+function measure(w){
+  const n = w.A.length; let wi = 0, wc = 0, bt = 0, bc = 0, bar = 0;
+  for (const S of [w.A, w.B]) for (let i=0;i<n;i++) for (let j=i+1;j<n;j++){ const d = d2(S[i],S[j]); wi += d; wc++; if (S === w.A) bar = Math.max(bar, d); }
+  for (const a of w.A) for (const b of w.B){ bt += d2(a,b); bc++; }
+  let correct = 0;
+  for (const [own, oth] of [[w.A,w.B],[w.B,w.A]]) for (let i=0;i<n;i++){ let o = 0; for (let j=0;j<n;j++) if (j!==i) o += d2(own[i],own[j]); o /= (n-1); let x = 0; for (const q of oth) x += d2(own[i],q); x /= n; if (o < x) correct++; }
+  const check = pt => { if(!pt) return null; let dA=0,dB=0; for(const a of w.A) dA+=d2(pt,a); for(const b of w.B) dB+=d2(pt,b); dA/=n; dB/=n; return {rel: dA/Math.max(bar,1e-12), nearA: dA < dB}; };
+  let drift = 0; for (const p of [...w.A, ...w.B]) { let s=0; for (let k=0;k<D;k++) s+=p[k]*p[k]; drift += s/D; } drift /= 2*n;
+  return {within: wi/wc, between: bt/bc, ratio: (bt/bc)/Math.max(wi/wc,1e-12), border: correct/(2*n), drift, L: check(w.L), S: check(w.stolen)};
+}
+const P = {beta:0.02, m:0, eps:0, n:4};
+let preset = "words";
+
+// ---------- live sim ----------
+let g = gaussFn(rngFrom(7)), W = newWorld(P.n), hist = [], running = true, cam = {cx:0, cy:0, r:1}, trailA = [], trailB = [];
+const STEAL_AT = 600, SPEED = 4, HMAX = 700;
+function restart(){ W = newWorld(P.n); hist = []; trailA = []; trailB = []; cam = {cx:0,cy:0,r:1}; }
+function steal(){ W.stolen = Float64Array.from(W.A[0]); }
+
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+function fitCanvas(c){ const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; if (c.width !== Math.round(r.width*dpr) || c.height !== Math.round(r.height*dpr)){ c.width = Math.round(r.width*dpr); c.height = Math.round(r.height*dpr); } const ctx = c.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return [ctx, r.width, r.height]; }
+
+function drawMap(){
+  const [ctx, w, h] = fitCanvas($("map"));
+  ctx.fillStyle = css("--panel"); ctx.fillRect(0,0,w,h);
+  const pts = [...W.A, ...W.B, W.L, [0,0]]; if (W.stolen) pts.push(W.stolen);
+  let cx = 0, cy = 0; for (const p of pts){cx+=p[0];cy+=p[1];} cx/=pts.length; cy/=pts.length;
+  let r = 0.3; for (const p of pts) r = Math.max(r, Math.hypot(p[0]-cx, p[1]-cy));
+  cam.cx += (cx-cam.cx)*0.08; cam.cy += (cy-cam.cy)*0.08; cam.r += (r*1.25-cam.r)*0.06;
+  const sc = Math.min(w,h)/2/cam.r, X = p => w/2 + (p[0]-cam.cx)*sc, Y = p => h/2 - (p[1]-cam.cy)*sc;
+  ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.moveTo(w/2,0); ctx.lineTo(w/2,h); ctx.stroke();
+  // base
+  ctx.strokeStyle = css("--muted"); ctx.lineWidth = 2; const bx = X([0,0]), by = Y([0,0]);
+  ctx.beginPath(); ctx.moveTo(bx-7,by); ctx.lineTo(bx+7,by); ctx.moveTo(bx,by-7); ctx.lineTo(bx,by+7); ctx.stroke();
+  ctx.fillStyle = css("--muted"); ctx.font = "12px " + css("--body"); ctx.fillText("base", bx+9, by-8);
+  // trails of swarm averages
+  for (const [tr, col] of [[trailA, css("--a")],[trailB, css("--b")]]){
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5; ctx.beginPath();
+    tr.forEach((p,i) => i ? ctx.lineTo(X(p),Y(p)) : ctx.moveTo(X(p),Y(p))); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  const dot = (p,col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(p),Y(p),6,0,7); ctx.fill(); };
+  W.A.forEach(p => dot(p, css("--a"))); W.B.forEach(p => dot(p, css("--b")));
+  ctx.strokeStyle = css("--listener"); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(W.L),Y(W.L),7,0,7); ctx.stroke();
+  if (W.stolen){ const sx = X(W.stolen), sy = Y(W.stolen); ctx.strokeStyle = css("--stolen"); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx-6,sy-6); ctx.lineTo(sx+6,sy+6); ctx.moveTo(sx+6,sy-6); ctx.lineTo(sx-6,sy+6); ctx.stroke(); }
+}
+
+function logY(v, lo, hi, h, pad){ const t = (Math.log(Math.max(v,lo)) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)); return h - pad - Math.min(1,Math.max(0,t))*(h - 2*pad); }
+
+function axes(ctx, w, h, lo, hi, ticks, left){
+  ctx.font = "11px " + css("--mono"); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (const t of ticks){ const y = logY(t, lo, hi, h, 12); ctx.strokeStyle = css("--line"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(w-6,y); ctx.stroke(); ctx.fillStyle = css("--muted"); ctx.fillText(String(t), left-6, y); }
+}
+
+function drawSeries(canvas, series, lo, hi, ticks, refs){
+  const [ctx, w, h] = fitCanvas(canvas); ctx.fillStyle = css("--panel"); ctx.fillRect(0,0,w,h);
+  const left = 40; axes(ctx, w, h, lo, hi, ticks, left);
+  for (const r of refs){ const y = logY(r.v, lo, hi, h, 12); ctx.setLineDash([5,4]); ctx.strokeStyle = css("--muted"); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(w-6,y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = css("--muted"); ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.font = "11px " + css("--body"); ctx.fillText(r.label, left+6, y-3); }
+  const N = HMAX, x = i => left + (i/(N-1))*(w-6-left);
+  for (const s of series){ ctx.strokeStyle = s.col; ctx.lineWidth = s.width || 2; ctx.beginPath(); let started = false;
+    s.data.forEach((v,i) => { if (v == null){ started = false; return; } const px = x(i + N - s.data.length), py = logY(v, lo, hi, h, 12); started ? ctx.lineTo(px,py) : ctx.moveTo(px,py); started = true; }); ctx.stroke(); }
+}
+
+const fmt = v => v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+function status(c){ if(!c) return "not stolen yet"; const tag = c.nearA && c.rel <= 1 ? '<span class="pill in">admitted</span>' : c.nearA && c.rel <= 1.5 ? '<span class="pill near">lenient</span>' : '<span class="pill out">refused</span>'; return `${fmt(c.rel)}× bar ${tag}`; }
+
+function frame(){
+  if (running){
+    for (let k=0;k<SPEED;k++){ step(W, P, g); if (W.round === STEAL_AT) steal(); }
+    const M = measure(W);
+    hist.push({ratio:M.ratio, L:M.L.rel, S:M.S ? M.S.rel : null}); if (hist.length > HMAX) hist.shift();
+    trailA.push(mean(W.A)); trailB.push(mean(W.B)); if (trailA.length > 120){ trailA.shift(); trailB.shift(); }
+    $("s-round").textContent = W.round; $("s-ratio").textContent = fmt(M.ratio); $("s-border").textContent = Math.round(M.border*100) + "%";
+    $("s-drift").textContent = fmt(M.drift); $("s-list").innerHTML = status(M.L); $("s-stolen").innerHTML = status(M.S);
+  }
+  drawMap();
+  drawSeries($("ratioChart"), [{data:hist.map(h=>h.ratio), col:css("--a")}], 1, 200, [1,2,5,10,20,50,100,200], [{v:1.5,label:"border check starts failing"}]);
+  drawSeries($("admitChart"), [{data:hist.map(h=>h.L), col:css("--listener")},{data:hist.map(h=>h.S), col:css("--stolen")}], 0.1, 100, [0.1,1,10,100], [{v:1,label:"admission bar"}]);
+  requestAnimationFrame(frame);
+}
+
+// ---------- phase sweep ----------
+let phase = null, phaseTimer = null;
+let sweepId = 0;
+function sweep(){
+  const id = ++sweepId, eps = Array.from({length:21},(_,i)=>i*0.025), mSync = P.m > 0 ? P.m : 0.3, words = [], sync = [];
+  const run = (m, e, seed) => { const gg = gaussFn(rngFrom(seed)), w = newWorld(P.n), p = {beta:P.beta, m, eps:e}; const BURN = 1500, MEAS = 2500; let bt=0, wi=0;
+    for (let t=0;t<BURN+MEAS;t++){ step(w,p,gg); if (t>=BURN && t%10===0){ const M = measure(w); bt += M.between; wi += M.within; } } return bt/wi; };
+  let i = 0;
+  const next = () => { if (id !== sweepId) return; words.push(run(0, eps[i], 100+i)); sync.push(run(mSync, eps[i], 300+i)); i++;
+    phase = {eps, mSync, words, sync}; drawPhase(); if (i < eps.length) setTimeout(next, 0); };
+  next();
+}
+function schedulePhase(){ clearTimeout(phaseTimer); phaseTimer = setTimeout(sweep, 250); }
+function drawPhase(){
+  if (!phase) return;
+  const [ctx, w, h] = fitCanvas($("phase")); ctx.fillStyle = css("--panel"); ctx.fillRect(0,0,w,h);
+  const left = 44, bottom = 30, lo = 1, hi = 1000, H = h - bottom + 12;
+  const ly = v => logY(v, lo, hi, H, 12), x = e => left + e/0.5*(w-16-left);
+  axes(ctx, w, H, lo, hi, [1,2,5,10,100,1000], left);
+  ctx.fillStyle = css("--muted"); ctx.font = "11px " + css("--mono"); ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (const e of [0,0.1,0.2,0.3,0.4,0.5]) ctx.fillText(e.toFixed(1), x(e), H+2);
+  ctx.font = "12px " + css("--body"); ctx.textAlign = "right"; ctx.fillText("cross-talk ε", w-16, H+15);
+  const yr = ly(1.5); ctx.setLineDash([5,4]); ctx.strokeStyle = css("--muted"); ctx.beginPath(); ctx.moveTo(left,yr); ctx.lineTo(w-16,yr); ctx.stroke(); ctx.setLineDash([]);
+  ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillStyle = css("--muted"); ctx.fillText("below this, swarms blur together", left+6, yr-3);
+  const line = (data, col, label) => { ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); data.forEach((v,i)=> i ? ctx.lineTo(x(phase.eps[i]), ly(v)) : ctx.moveTo(x(phase.eps[i]), ly(v))); ctx.stroke();
+    ctx.fillStyle = col; data.forEach((v,i)=>{ ctx.beginPath(); ctx.arc(x(phase.eps[i]), ly(v), 2.5, 0, 7); ctx.fill(); });
+    const k = Math.min(4, data.length-1); ctx.font = "600 12px " + css("--body"); ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(label, x(phase.eps[k])+6, ly(data[k])-6); };
+  line(phase.sync, css("--a"), `weight sync m = ${phase.mSync.toFixed(2)}`);
+  line(phase.words, css("--b"), "words only");
+  // current setting
+  const cur = P.m > 0 ? phase.sync : phase.words, i = Math.min(cur.length-1, Math.round(P.eps/0.025));
+  if (i >= 0 && i === Math.round(P.eps/0.025)){ ctx.strokeStyle = css("--fg"); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x(phase.eps[i]), ly(cur[i]), 7, 0, 7); ctx.stroke(); }
+}
+
+// ---------- controls ----------
+function syncUI(){
+  $("beta").value = P.beta; $("m").value = P.m; $("eps").value = P.eps; $("n").value = P.n;
+  $("o-beta").textContent = P.beta.toFixed(2); $("o-m").textContent = P.m.toFixed(2); $("o-eps").textContent = P.eps.toFixed(2); $("o-n").textContent = P.n;
+  document.querySelectorAll("[data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === preset ? "true" : "false"));
+}
+document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { preset = b.dataset.p; Object.assign(P, PRESETS[preset]); syncUI(); restart(); schedulePhase(); }));
+for (const k of ["beta","m","eps","n"]) $(k).addEventListener("input", e => { const v = parseFloat(e.target.value); preset = null; if (k === "n"){ P.n = v; restart(); } else P[k] = v; syncUI(); if (k !== "eps") schedulePhase(); else drawPhase(); });
+$("pause").addEventListener("click", () => { running = !running; $("pause").textContent = running ? "Pause" : "Play"; });
+$("steal").addEventListener("click", steal);
+$("reset").addEventListener("click", restart);
+window.addEventListener("resize", drawPhase);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawPhase);
+
+if (matchMedia("(prefers-reduced-motion: reduce)").matches){ for (let t=0;t<600;t++){ step(W,P,g); if (W.round===STEAL_AT) steal(); } }
+syncUI(); requestAnimationFrame(frame); setTimeout(sweep, 50);
+})();
+</script>
