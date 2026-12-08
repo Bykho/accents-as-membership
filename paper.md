@@ -24,13 +24,9 @@ We build such swarms from LoRA agents on one small model, test who passes a chal
 
 ## 2. Related work
 
-**Emergent communication and LLM conventions.** Agents trained to win referential games invent their own protocols (Foerster et al. 2016; Lazaridou et al. 2017; Lazaridou and Baroni 2020), and LLM agents converge on shared conventions in context (Ashery et al. 2025). Once group identity is made explicit, agents conform more to their in-group (Soffer et al. 2026), split into factions (Del Giudice et al. 2026) and favour their own generations (Panickssery et al. 2024). In that work agents are rewarded for being understood, or identities are assigned to frozen models. Ours get no task reward, train on each other, and group identity emerges in the weights.
+In the work on emergent protocols and LLM conventions cited above, agents are rewarded for being understood or work through context with frozen weights. Ours get no task reward and train on each other, so group identity emerges in the weights. Each swarm is a small loop of recursive training, which can collapse a model (Shumailov et al. 2024); the KL anchor prevents this. Gossip is decentralised SGD (Lian et al. 2017), where drift between clients is a problem to reduce; here it is what we measure.
 
-**Training on model outputs and weight averaging.** Each swarm is a small closed loop of recursive training, which narrows distributions and can collapse them (Shumailov et al. 2024). Our KL anchor plays the role of the real data that prevents this (Gerstgrasser et al. 2024); it is the KL-to-reference penalty of RLHF (Ziegler et al. 2019). Gossip-averaging adapters is decentralised SGD (Lian et al. 2017; Koloskova et al. 2020), where drift between clients is a problem; here it is what we measure.
-
-**Fingerprinting and agent security.** Passive fingerprints identify a model from a few queries (Pasquini et al. 2024) or from its text (Sun et al. 2025). Our check fingerprints a group rather than a model, and its target moves. The natural impostors come from model stealing (Tramèr et al. 2016; Carlini et al. 2024). Credentials leak and agents can be hijacked through their inputs (Greshake et al. 2023); Hammond et al. (2025) survey multi-agent risks, including collusion.
-
-**Language change.** The design borrows from accommodation theory (Giles et al. 1991) and interactive alignment (Pickering and Garrod 2004). The toy model in Section 5 is neutral drift (Kimura 1968) with migration as in Wright's island model (Wright 1931).
+The design borrows from accommodation theory in sociolinguistics (Giles et al. 1991), and the toy model in Section 5 is neutral drift with migration, as in Wright's island model (Wright 1931).
 
 ## 3. Method
 
@@ -68,7 +64,7 @@ A caveat on the gossip ratios: members become near-clones (within-swarm distance
 
 ### 4.2 With gossip, joining works; listening and stealing do not
 
-**Eavesdroppers** (4 × 3 gossip swarms). An impostor trained on 144 overheard Amazon answers (rounds 13–24) became nearest Amazon (0.050, vs 0.064–0.074 for the other swarms) but was refused: members sat within 0.006 of each other, and even base Inkling was closer (0.040). Four times more training made it worse (0.075 vs 0.055). Imitation copies surface style quickly (Gudibande et al. 2023), but our impostors did not copy next-token distributions on neutral prompts.
+**Eavesdroppers** (4 × 3 gossip swarms). An impostor trained on 144 overheard Amazon answers (rounds 13–24) became nearest Amazon (0.050, vs 0.064–0.074 for the other swarms) but was refused: members sat within 0.006 of each other, and even base Inkling was closer (0.040). Four times more training made it worse (0.075 vs 0.055). Imitating the words did not copy the next-token distributions on neutral prompts.
 
 **Newcomer, listener and stolen copy** (3 × 6 gossip swarms, entry at round 15, checked every round to 30). The newcomer was first admitted at round 17 and passed 12 of the 14 strict checks after that, with both misses inside the lenient bar; at round 30 it sat at 0.010 vs a bar of 0.013. The listener and the stolen copy were never admitted (0 of 16 checks) and ended at 0.044 and 0.049. At rounds 24 and 25 the stolen copy was nearer Google than Amazon.
 
@@ -142,7 +138,7 @@ The model omits topic pushes and nonlinear effects, and it overestimates how lon
 
 ## 6. Discussion
 
-**What it implies.** The accent works best alongside cryptographic keys, and as an alarm for turned members. For security, the accent gives an identity based on an agent's training history rather than on what it holds: a second factor without key management, and a behavioural insider check. For safety, agents that recognise their group without being told could favour or collude with it. Identity effects appear once identity is visible (Soffer et al. 2026; Del Giudice et al. 2026), and emergent accents make it visible without labels. For deployment, two copies of one base model that learn from different traffic stop being the same model within tens of rounds, even with a KL anchor.
+**What it implies.** The accent works best alongside cryptographic keys, and as an alarm for turned members. For security, the accent gives an identity based on an agent's training history rather than on what it holds: a second factor without key management, and a behavioural insider check. For safety, agents that recognise their group without being told could favour or collude with it. Emergent accents make group identity visible without any labels. For deployment, two copies of one base model that learn from different traffic stop being the same model within tens of rounds, even with a KL anchor.
 
 **What it assumes.** Agents keep learning after deployment; today most adapt only through context and memory, so this is the biggest assumption. Many agents share one base model with cheap per-agent state, most traffic stays inside groups (cross-talk small relative to 1/n), and the verifier can see next-token probabilities, which holds inside one operator's infrastructure.
 
@@ -159,30 +155,13 @@ The model omits topic pushes and nonlinear effects, and it overestimates how lon
 
 1. Close the listener gap: ask the entrant to continue exchanges it took part in, which a listener never did.
 2. Test the merge prediction: sweep cross-talk between two words-only swarms over 0–50%.
-3. A text-only check: a likelihood ratio on the entrant's text, so it works without access to internals, which Sun et al. (2025) suggest is feasible.
+3. A text-only check: a likelihood ratio on the entrant's text, so it works without access to internals.
 
 ## References
 
 - Ashery, A. F., Aiello, L. M. and Baronchelli, A. (2025). Emergent social conventions and collective bias in LLM populations. Science Advances.
-- Carlini, N. et al. (2024). Stealing part of a production language model. ICML.
-- Del Giudice, X. et al. (2026). Prompted identity degrades cooperation in multi-agent LLM systems. arXiv.
-- Foerster, J. et al. (2016). Learning to communicate with deep multi-agent reinforcement learning. NeurIPS.
-- Gerstgrasser, M. et al. (2024). Is model collapse inevitable? Breaking the curse of recursion by accumulating real and synthetic data. arXiv.
 - Giles, H., Coupland, N. and Coupland, J. (1991). Contexts of Accommodation. Cambridge University Press.
-- Greshake, K. et al. (2023). Not what you've signed up for: compromising real-world LLM-integrated applications with indirect prompt injection. AISec.
-- Gudibande, A. et al. (2023). The false promise of imitating proprietary LLMs. arXiv.
-- Hammond, L. et al. (2025). Multi-agent risks from advanced AI. Cooperative AI Foundation.
-- Kimura, M. (1968). Evolutionary rate at the molecular level. Nature.
-- Koloskova, A. et al. (2020). A unified theory of decentralized SGD with changing topology and local updates. ICML.
-- Lazaridou, A., Peysakhovich, A. and Baroni, M. (2017). Multi-agent cooperation and the emergence of (natural) language. ICLR.
 - Lazaridou, A. and Baroni, M. (2020). Emergent multi-agent communication in the deep learning era. arXiv.
 - Lian, X. et al. (2017). Can decentralized algorithms outperform centralized algorithms? NeurIPS.
-- Panickssery, A., Bowman, S. R. and Feng, S. (2024). LLM evaluators recognize and favor their own generations. NeurIPS.
-- Pasquini, D., Kornaropoulos, E. M. and Ateniese, G. (2024). LLMmap: fingerprinting for large language models. arXiv.
-- Pickering, M. J. and Garrod, S. (2004). Toward a mechanistic psychology of dialogue. Behavioral and Brain Sciences.
 - Shumailov, I. et al. (2024). AI models collapse when trained on recursively generated data. Nature.
-- Soffer, L., Shwartz-Ziv, R. and Shani, C. (2026). LLMs trust their own: identity-dependent conformity in multi-agent systems. arXiv.
-- Sun, M. et al. (2025). Idiosyncrasies in large language models. arXiv.
-- Tramèr, F. et al. (2016). Stealing machine learning models via prediction APIs. USENIX Security.
 - Wright, S. (1931). Evolution in Mendelian populations. Genetics.
-- Ziegler, D. M. et al. (2019). Fine-tuning language models from human preferences. arXiv.
