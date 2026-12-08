@@ -98,49 +98,51 @@ The newcomer and the listener are indistinguishable. Without gossip, speaking mo
 
 The stolen copy still expires. It passes at first, is refused from round 22 with the neutral anchor and from round 18 with the same-token one (6–10 rounds after the theft), and by round 22 the same-token copy is nearer Amazon 2 than Amazon.
 
-## 5. A toy model of the dynamics
+## 5. A toy model, and the economics of an accent
 
-A one-line update rule explains why gossip decides whether a listener gets in, and reproduces the direction of every result above; its constants are not fitted. Treat each agent's adapter as a point θ. For small adapters, symmetric KL is approximately a squared (Fisher) distance, so the border check measures distances between points. Base Inkling sits at θ = 0. Each round:
-
-$$
-\theta_i \leftarrow \theta_i + \eta\,(h_i - \theta_i) - \eta\beta\,\theta_i + \eta\,\xi_i
-$$
-
-and, with gossip, afterwards:
+One update rule reproduces the direction of every result above; its constants are not fitted. Treat each agent's adapter as a point θ, with base Inkling at θ = 0. For small adapters symmetric KL is roughly a squared distance, so the border check measures distances between points. Each round, every agent moves toward what it hears (h), is pulled back to base by the anchor (β) and picks up sampling noise (ξ, variance σ²). With gossip, it then moves a fraction m toward its swarm's mean:
 
 $$
-\theta_i \leftarrow (1-m)\,\theta_i + m\,\bar\theta_S
+\theta_i \leftarrow \theta_i + \eta\,(h_i - \theta_i) - \eta\beta\,\theta_i + \eta\,\xi_i, \qquad \theta_i \leftarrow (1-m)\,\theta_i + m\,\bar\theta_S
 $$
 
-Here h is the average accent of what agent i hears, β is the anchor strength in the directions the accent lives in, ξ is sampling noise with variance σ², m is the gossip weight and n the swarm size. Our same-token anchor is a large β in those directions; the neutral-text anchor is a small one. Splitting each agent into its swarm's mean and its own deviation gives five dynamics.
+<iframe class="sim" src="sim.html" title="Interactive swarm accent model" loading="lazy"></iframe>
+
+**Figure 5.** The model, live: two swarms of n agents in 32 dimensions, shown in two. Pick a preset or move the dials; a copy of an A member is stolen at round 600.
+
+Splitting each agent into its swarm's mean and its own deviation gives five dynamics, each matched by a result.
 
 | Dynamic | In the model | Observed |
 | --- | --- | --- |
 | The accent is drift | Hearing and gossip never move a swarm's mean; only sampling noise does, so each mean wanders on its own. | Amazon and Amazon 2 split despite identical topics. |
 | The anchor sets its size | The wander settles at variance ≈ ησ²/(2βn): large β erases it, β = 0 never stops. | Same-token anchor: no accent. No anchor: accents, damaged model. Neutral anchor: accents, model intact. |
 | Gossip sets the tightness | Within-swarm spread ≈ ησ²/2 without gossip and η²σ²/(2m) with it. | Gossip swarms became near-clones. |
-| Listeners pass unless members gossip | An agent's update depends only on what it hears. Gossip gives members a pull the listener lacks, leaving it ≈ m/η times outside the bar. | Words-only: listener admitted. Gossip: refused every round. |
-| Stolen copies expire | The copy stands still while the swarm mean moves ≈ η²σ²/n per round, so it fails after ≈ n · bar/(η²σ²) rounds. | Gossip: after one round. Words-only: after 6–10. |
+| Listeners pass unless members gossip | An agent's update depends only on what it hears. Gossip gives members a pull the listener lacks. | Words-only: listener admitted. Gossip: refused every round. |
+| Stolen copies expire | The copy stands still while the swarm mean moves ≈ η²σ²/n per round. | Gossip: after one round. Words-only: after 6–10. |
 
-**Merging.** Let each agent hear a fraction ε of its traffic from the other swarm. The gap between the two swarm means then feels an extra pull of 2ηε, and for words-only swarms the separation settles at:
+### The economics
+
+Treat the accent as something a swarm produces. It costs nothing to make, since drift makes it; its value is security; its price is capability; and it competes with openness, because agents also need to talk across swarms. The model turns these into four relationships, each shown live in the panel above.
+
+**Security grows with drift.** A stolen copy stands still while the swarm moves on, so it stops passing after about n · bar/(η²σ²) rounds. Faster drift and a tighter swarm both shorten its life.
+
+**Drift costs capability.** The accent settles at a size of about ησ²/(2βn). A looser anchor buys a bigger accent with distance from base, a capability tax. The neutral anchor works by putting drift where it costs little.
+
+**Openness erodes the accent.** If a fraction ε of what each agent hears comes from the other swarm, separation settles at
 
 $$
 \frac{\text{between}}{\text{within}} \approx 1 + \frac{1}{n\,(\beta + 2\varepsilon)}
 $$
 
-This is the shape of Wright's island model, where an island's distinctness falls as 1/(1 + 4Nμ). A 32-dimensional simulation of the rule agrees with the formula (n = 4, β = 0.02); this checks the algebra, not the real swarms.
+the form of Wright's island model, where an island's distinctness falls as 1/(1 + 4Nμ) with migration. The decline is smooth, with no threshold, and gossip lifts the whole curve.
 
-At ε = 0.05, 0.1, 0.2 and 0.3 the formula gives 3.1, 2.1, 1.6 and 1.4, and the words-only simulation 3.5, 2.2, 1.5 and 1.2. With gossip (m = 0.3) the simulation gives 24.9, 13.8, 7.5 and 5.3. The decline is gradual, with no threshold, and gossip raises the whole curve, so gossip swarms tolerate much more cross-talk. An [interactive version](toy-model.html) runs the model in the browser.
+**Gossip turns a public good into a club good.** In words-only swarms, anyone in earshot acquires the accent for free. With gossip, only agents that share weights get it: a newcomer catches up in about 1/(η + m) rounds (two in our runs), but members must trust each other with their weights.
 
-Gossip gives tight swarms and fast joining (about 1/(η + m) rounds; two in our runs), but members must trust each other with their weights. In words-only swarms the accent is a public good: anyone in earshot can pick it up. With gossip it is a club good: you get it only by joining.
-
-The model omits topic pushes, nonlinear effects and the noise of a max-of-pairs bar, and it overestimates how long stolen copies last: n/(2m) ≈ 10 rounds with gossip (we saw 1), and tens of rounds words-only (we saw 6–10). Only its qualitative predictions should be compared with the experiments.
+The model omits topic pushes and nonlinear effects, and it overestimates how long stolen copies last (about 10 rounds with gossip, where we saw 1). Only its shapes should be compared with the experiments.
 
 ## 6. Discussion
 
-**What the accent is and is not good for.** It changes on its own, so a stolen copy stops working after one round with gossip and after 6–10 rounds without, and it moves when a member changes sides. But in words-only swarms it is public, and with gossip, joining means receiving the weights. It works best alongside cryptographic keys, and as an alarm for turned members.
-
-**What it implies.** For security, the accent gives an identity based on an agent's training history rather than on what it holds: a second factor without key management, and a behavioural insider check. For safety, agents that recognise their group without being told could favour or collude with it. Identity effects appear once identity is visible (Soffer et al. 2026; Del Giudice et al. 2026), and emergent accents make it visible without labels. For deployment, two copies of one base model that learn from different traffic stop being the same model within tens of rounds, even with a KL anchor.
+**What it implies.** The accent works best alongside cryptographic keys, and as an alarm for turned members. For security, the accent gives an identity based on an agent's training history rather than on what it holds: a second factor without key management, and a behavioural insider check. For safety, agents that recognise their group without being told could favour or collude with it. Identity effects appear once identity is visible (Soffer et al. 2026; Del Giudice et al. 2026), and emergent accents make it visible without labels. For deployment, two copies of one base model that learn from different traffic stop being the same model within tens of rounds, even with a KL anchor.
 
 **What it assumes.** Agents keep learning after deployment; today most adapt only through context and memory, so this is the biggest assumption. Many agents share one base model with cheap per-agent state, most traffic stays inside groups (cross-talk small relative to 1/n), and the verifier can see next-token probabilities, which holds inside one operator's infrastructure.
 

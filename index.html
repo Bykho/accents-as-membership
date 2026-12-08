@@ -37,8 +37,14 @@
   mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; margin:1.2rem 0 !important; }
   #refs + ul { font-size:.85rem; line-height:1.5; list-style:none; padding-left:0; }
   #refs + ul li { padding-left:1.4rem; text-indent:-1.4rem; }
+  iframe.sim { display:block; border:0; width:min(1080px, calc(100vw - 24px)); height:1400px; position:relative; left:50%; transform:translateX(-50%); margin:1.8rem 0 .5rem; background:transparent; }
   @media (max-width:600px) { body { font-size:17px; } h1 { font-size:1.8rem; } header { padding-top:40px; } }
 </style>
+<script>
+  window.addEventListener('message', e => {
+    if (e.data && e.data.simHeight) document.querySelectorAll('iframe.sim').forEach(f => { if (f.contentWindow === e.source) f.style.height = (e.data.simHeight + 4) + 'px'; });
+  });
+</script>
 <script>
   window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] }, svg: { fontCache: 'global' }, startup: { typeset: false } };
 </script>

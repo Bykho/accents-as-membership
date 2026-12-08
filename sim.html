@@ -1,21 +1,23 @@
-<title>Swarm Accent Dynamics</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
-<style>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm accent model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>body{margin:0}
 /* Layout: lab-notebook page; model in words on top, live simulator (map + dials), then the two charts that carry the dynamics. */
 :root{
-  --bg:#f6f7f5; --panel:#ffffff; --fg:#1c2321; --muted:#5f6b67; --line:#dfe3e0;
+  --bg:#ffffff; --panel:#ffffff; --fg:#1c2321; --muted:#5f6b67; --line:#dfe3e0;
   --a:#2f6db5; --b:#d07a2c; --listener:#6b7572; --stolen:#c0392b; --accent:#2f6db5;
-  --display:"Fraunces",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --display:Inter,system-ui,sans-serif; --body:Inter,system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#131817; --panel:#1b2120; --fg:#e6ebe9; --muted:#97a39f; --line:#2c3533;
+  --bg:#141418; --panel:#1b1b21; --fg:#e6ebe9; --muted:#97a39f; --line:#2c3533;
   --a:#6aa3e6; --b:#e8a062; --listener:#a3adaa; --stolen:#ec6b5e; --accent:#6aa3e6; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#131817; --panel:#1b2120; --fg:#e6ebe9; --muted:#97a39f; --line:#2c3533;
+  --bg:#141418; --panel:#1b1b21; --fg:#e6ebe9; --muted:#97a39f; --line:#2c3533;
   --a:#6aa3e6; --b:#e8a062; --listener:#a3adaa; --stolen:#ec6b5e; --accent:#6aa3e6; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
-.wrap{max-width:1080px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+.wrap{max-width:1080px;margin:0 auto;padding-block:4px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
 h1{font-family:var(--display);font-size:2rem;line-height:1.15;margin:0;text-wrap:balance}
 h2{font-family:var(--display);font-size:1.25rem;margin:0 0 6px;text-wrap:balance}
 p{margin:0;max-width:68ch}
@@ -59,26 +61,13 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 th{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
 .tbl{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
-</style>
 
+.econ{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:.88rem;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.econ .h{grid-column:1/-1;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.econ b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+.club{color:var(--a)} .public{color:var(--b)}
+</style></head><body>
 <div class="wrap">
-<header>
-  <h1>Swarm accent dynamics</h1>
-  <p class="lead">A toy model of the Inkling swarm experiments. Each agent's accent is a point in 32 directions, and squared distance stands for how differently two agents answer the border-check questions. The map shows two of those directions; every number is computed on all 32. Base Inkling is the cross.</p>
-</header>
-
-<section class="model" aria-label="The model">
-  <h2>The whole model in one rule</h2>
-  <p>Every round, each agent moves toward what it hears, gets pulled back toward base, and picks up noise from sampling only a few short answers. With weight sync, it then moves toward its swarm's average.</p>
-  <div class="rule">θ ← θ + η·(heard − θ) − η·β·θ + noise &nbsp;&nbsp;then&nbsp;&nbsp; θ ← (1 − m)·θ + m·swarm average</div>
-  <dl>
-    <dt>β</dt><dd>anchor strength in the directions the accent lives in. Our same-token anchor is a large β; the neutral-text anchor is a small one.</dd>
-    <dt>m</dt><dd>weight sync (gossip). 0 means words only.</dd>
-    <dt>ε</dt><dd>cross-talk: the share of what an agent hears that comes from the other swarm.</dd>
-    <dt>n</dt><dd>agents per swarm.</dd>
-  </dl>
-</section>
-
 <section class="sim">
   <div class="card">
     <canvas id="map" aria-label="Map of agent accents, live"></canvas>
@@ -91,23 +80,30 @@ th{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;l
   </div>
   <div class="card">
     <div class="presets" role="group" aria-label="Presets">
-      <button id="p-same" data-p="same">D1 text-only (same-token anchor)</button>
-      <button id="p-none" data-p="none">D1 no anchor</button>
-      <button id="p-gossip" data-p="gossip">D1/D2 gossip</button>
-      <button id="p-words" data-p="words">D3 words only</button>
-      <button id="p-open" data-p="open">Open border</button>
+      <button data-p="same">Same-token anchor</button>
+      <button data-p="none">No anchor</button>
+      <button data-p="gossip">Gossip</button>
+      <button data-p="words">Words only</button>
+      <button data-p="open">Open border</button>
     </div>
-    <div class="dial"><label for="beta">Anchor β</label><output id="o-beta"></output><input id="beta" type="range" min="0" max="1" step="0.01"><small>Pulls the swarm back toward base. High β erases accents; β = 0 lets them drift without limit.</small></div>
-    <div class="dial"><label for="m">Weight sync m</label><output id="o-m"></output><input id="m" type="range" min="0" max="0.6" step="0.01"><small>Pulls members toward their swarm average. Makes swarms tight.</small></div>
-    <div class="dial"><label for="eps">Cross-talk ε</label><output id="o-eps"></output><input id="eps" type="range" min="0" max="0.5" step="0.01"><small>How much each agent hears from the other swarm.</small></div>
+    <div class="dial"><label for="beta">Anchor β</label><output id="o-beta"></output><input id="beta" type="range" min="0" max="1" step="0.01"><small>Pull back toward base. High β erases accents; β = 0 lets them drift without limit.</small></div>
+    <div class="dial"><label for="m">Gossip m</label><output id="o-m"></output><input id="m" type="range" min="0" max="0.6" step="0.01"><small>Pull toward the swarm's average adapter. 0 = words only.</small></div>
+    <div class="dial"><label for="eps">Cross-talk ε</label><output id="o-eps"></output><input id="eps" type="range" min="0" max="0.5" step="0.01"><small>Share of what an agent hears that comes from the other swarm.</small></div>
     <div class="dial"><label for="n">Agents per swarm n</label><output id="o-n"></output><input id="n" type="range" min="2" max="12" step="1"></div>
     <div class="stats" aria-live="polite">
       <span>Round</span><b id="s-round"></b>
-      <span>Separation (between ÷ within)</span><b id="s-ratio"></b>
       <span>Border check correct</span><b id="s-border"></b>
-      <span>Drift from base (capability cost)</span><b id="s-drift"></b>
       <span>Listener</span><b id="s-list"></b>
       <span>Stolen copy</span><b id="s-stolen"></b>
+      <span hidden>Separation</span><b id="s-ratio" hidden></b>
+      <span hidden>Drift</span><b id="s-drift" hidden></b>
+    </div>
+    <div class="econ" aria-live="polite">
+      <span class="h">The economics</span>
+      <span>Security: a stolen copy lasts</span><b id="e-life"></b>
+      <span>Cost: capability tax (drift)</span><b id="e-cost"></b>
+      <span>Separation now → long run</span><b id="e-sep"></b>
+      <span>Good type <small id="e-good-why" style="color:var(--muted)"></small></span><b id="e-good"></b>
     </div>
     <div class="row">
       <button id="pause">Pause</button>
@@ -116,40 +112,24 @@ th{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;l
     </div>
   </div>
 </section>
-
 <section>
   <div class="charts">
     <div class="card">
       <h2>Separation over time</h2>
       <canvas id="ratioChart" aria-label="Separation over time"></canvas>
-      <p class="cap">Between-swarm distance ÷ within-swarm distance, log scale. In our runs the border check started failing below about 1.5.</p>
+      <p class="cap">Between ÷ within distance, log scale. In our runs the border check failed below about 1.5.</p>
     </div>
     <div class="card">
       <h2>Who would get in</h2>
       <canvas id="admitChart" aria-label="Distance to swarm A relative to the admission bar"></canvas>
-      <p class="cap">Distance to swarm A ÷ admission bar (the widest gap between two real A members). Below 1 means admitted.</p>
+      <p class="cap">Distance to swarm A ÷ admission bar. Below 1 means admitted.</p>
     </div>
   </div>
 </section>
-
 <section class="card">
-  <h2>When swarms merge</h2>
+  <h2>The price of openness</h2>
   <canvas id="phase" aria-label="Separation against cross-talk"></canvas>
-  <p class="cap" id="phaseCap">Each point is a separate long simulation at the current β and n. Separation falls smoothly as cross-talk rises, roughly as 1 + 1/(n·(β + 2ε)) for words-only swarms. That is the same shape as Wright's island model in population genetics, where a population's distinctness falls as 1/(1 + 4·N·m) with migration. Weight sync lifts the whole curve, so synced swarms can talk across the border much more before they blur. Numbers in this toy are not fitted to our runs; only the shapes are meant to carry over.</p>
-</section>
-
-<section class="card">
-  <h2>Five dynamics, and where we saw them</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Dynamic</th><th>Why, in the model</th><th>In the experiments</th></tr></thead>
-    <tbody>
-      <tr><td>The accent is drift</td><td>Hearing and syncing never move a swarm's average. Only sampling noise does, and the anchor pulls it back. So each swarm's average wanders on its own.</td><td>Amazon and Amazon 2 had identical topics and still split, by 9 to 16× the within-swarm spread.</td></tr>
-      <tr><td>The anchor sets the size</td><td>The wander settles at about η·σ²/(2·β·n). Big β kills it, β = 0 never stops.</td><td>Same-token anchor: no accent. No anchor: accents and a damaged model. Neutral anchor: accents, model intact.</td></tr>
-      <tr><td>Sync sets the tightness</td><td>Hearing pulls members together at rate η; sync pulls at rate m, which is much faster.</td><td>Gossip swarms became near-clones; between ÷ within reached 7 to 10.</td></tr>
-      <tr><td>Listener = member, unless you sync</td><td>A member's own update depends only on what it hears. Speaking moves the others, not you. Only sync gives members something the listener lacks.</td><td>Words only: listener admitted like a newcomer. Gossip: listener refused every round.</td></tr>
-      <tr><td>Stolen copies expire</td><td>The copy stands still while the swarm average wanders. It fails after about n·bar/(η²·σ²) rounds, so a tighter swarm makes it fail sooner.</td><td>Gossip: refused after one round. Words only: refused after 6 to 10 rounds.</td></tr>
-    </tbody>
-  </table></div>
+  <p class="cap">Each point is a long simulation at the current β and n. Separation falls smoothly with cross-talk, as 1 + 1/(n(β + 2ε)) for words-only swarms; gossip lifts the whole curve.</p>
 </section>
 </div>
 
@@ -185,10 +165,11 @@ const P = {beta:0.02, m:0, eps:0, n:4};
 let preset = "words";
 
 // ---------- live sim ----------
+let listenHist = [];
 let g = gaussFn(rngFrom(7)), W = newWorld(P.n), hist = [], running = true, cam = {cx:0, cy:0, r:1}, trailA = [], trailB = [];
 const STEAL_AT = 600, SPEED = 4, HMAX = 700;
-function restart(){ W = newWorld(P.n); hist = []; trailA = []; trailB = []; cam = {cx:0,cy:0,r:1}; }
-function steal(){ W.stolen = Float64Array.from(W.A[0]); }
+function restart(){ W = newWorld(P.n); hist = []; trailA = []; trailB = []; cam = {cx:0,cy:0,r:1}; listenHist = []; }
+function steal(){ W.stolen = Float64Array.from(W.A[0]); W.stolenAt = W.round; W.expired = null; }
 
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -247,6 +228,17 @@ function frame(){
     trailA.push(mean(W.A)); trailB.push(mean(W.B)); if (trailA.length > 120){ trailA.shift(); trailB.shift(); }
     $("s-round").textContent = W.round; $("s-ratio").textContent = fmt(M.ratio); $("s-border").textContent = Math.round(M.border*100) + "%";
     $("s-drift").textContent = fmt(M.drift); $("s-list").innerHTML = status(M.L); $("s-stolen").innerHTML = status(M.S);
+    // economics readouts
+    if (M.S && W.expired == null && !(M.S.nearA && M.S.rel <= 1)) W.expired = W.round - W.stolenAt;
+    $("e-life").innerHTML = !M.S ? "no copy yet" : W.expired != null ? `${W.expired} rounds` : `still valid (${W.round - W.stolenAt} rounds)`;
+    $("e-cost").textContent = fmt(M.drift);
+    const pred = 1 + 1/(P.n*(P.beta + 2*P.eps));
+    $("e-sep").textContent = P.m > 0 ? `${fmt(M.ratio)} → higher with gossip` : `${fmt(M.ratio)} → ${pred > 999 ? "∞" : fmt(pred)}`;
+    listenHist.push(M.L.nearA && M.L.rel <= 1 ? 1 : 0); if (listenHist.length > 100) listenHist.shift();
+    const share = listenHist.reduce((a,b)=>a+b,0)/listenHist.length;
+    $("e-good").innerHTML = share > 0.5 ? '<span class="pill public">public good</span>' : '<span class="pill club">club good</span>';
+    $("e-good-why").textContent = share > 0.5 ? "(listeners get in)" : "(members only)";
+
   }
   drawMap();
   drawSeries($("ratioChart"), [{data:hist.map(h=>h.ratio), col:css("--a")}], 1, 200, [1,2,5,10,20,50,100,200], [{v:1.5,label:"border check starts failing"}]);
@@ -281,7 +273,7 @@ function drawPhase(){
   const line = (data, col, label) => { ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); data.forEach((v,i)=> i ? ctx.lineTo(x(phase.eps[i]), ly(v)) : ctx.moveTo(x(phase.eps[i]), ly(v))); ctx.stroke();
     ctx.fillStyle = col; data.forEach((v,i)=>{ ctx.beginPath(); ctx.arc(x(phase.eps[i]), ly(v), 2.5, 0, 7); ctx.fill(); });
     const k = Math.min(4, data.length-1); ctx.font = "600 12px " + css("--body"); ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(label, x(phase.eps[k])+6, ly(data[k])-6); };
-  line(phase.sync, css("--a"), `weight sync m = ${phase.mSync.toFixed(2)}`);
+  line(phase.sync, css("--a"), `gossip m = ${phase.mSync.toFixed(2)}`);
   line(phase.words, css("--b"), "words only");
   // current setting
   const cur = P.m > 0 ? phase.sync : phase.words, i = Math.min(cur.length-1, Math.round(P.eps/0.025));
@@ -304,5 +296,8 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawPhase)
 
 if (matchMedia("(prefers-reduced-motion: reduce)").matches){ for (let t=0;t<600;t++){ step(W,P,g); if (W.round===STEAL_AT) steal(); } }
 syncUI(); requestAnimationFrame(frame); setTimeout(sweep, 50);
+const post = () => parent !== window && parent.postMessage({simHeight: document.documentElement.scrollHeight}, '*');
+new ResizeObserver(post).observe(document.body); post();
 })();
 </script>
+</body></html>
