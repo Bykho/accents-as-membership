@@ -1,5 +1,3 @@
-> *Every herd sings in its own key, and believes it sings in none. Only the stranger hears the tune, and only by the stranger's wrong note does the herd learn it was singing at all.*
-
 ## Abstract
 
 Groups that mostly talk to each other develop accents, and outsiders give themselves away by how they speak. We show the same happens to language-model agents that keep fine-tuning on each other's messages. In small swarms of LoRA agents on one base model, each swarm grows its own accent: a next-token distribution that a 16-prompt border check reads reliably, even between two swarms with identical topics, at little cost to the model. When swarm members also average their weights, the accent works as membership. A newcomer who joins is admitted within two rounds, eavesdroppers, listeners and stolen weights are refused, and a member that defects is flagged after one round. Without weight sharing, anyone who listens long enough picks up the accent. A one-line model of the training dynamics explains why.
