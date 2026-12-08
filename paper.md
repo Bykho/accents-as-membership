@@ -32,7 +32,7 @@ The design borrows from accommodation theory in sociolinguistics (Giles et al. 1
 
 <video src="assets/accents_theory.mp4" poster="assets/accents_theory_poster.jpg" autoplay loop muted playsinline controls></video>
 
-**Figure 3.** The toy model of Section 4, animated (schematic): the update rule, gossip tightening a swarm, a stolen copy going stale, swarms merging under cross-talk ε, and a listener admitted to a words-only swarm (public good) but refused by a gossip swarm (club good).
+**Figure 3.** The toy model of Section 4, animated (schematic): the update rule, gossip tightening a swarm, a stolen copy going stale, swarms merging under cross-talk ε, and a listener admitted to a words-only swarm but refused by a gossip swarm.
 
 **Agents and swarms.** Every agent runs the same frozen base model, Inkling 2 Mini (4-bit, in MLX on a laptop), with its own LoRA adapter (rank 8 on the query, value and output projections, scale 20). Adapters start at zero, so all agents begin identical. Agents form swarms of 3–6 that differ only in what they talk about: Amazon (shopping), Google (search) and Microsoft (software); the names label topics, not companies. A fourth swarm, Amazon 2, shares Amazon's prompts but not its random stream, so any gap between the two is pure drift.
 
@@ -42,13 +42,15 @@ The design borrows from accommodation theory in sociolinguistics (Giles et al. 1
 
 **Challengers.** We try five ways past Amazon's border. A newcomer joins as a full member: it hears, is heard and gossips. A listener hears exactly the newcomer's traffic and nothing more. An eavesdropper is a fresh adapter trained on Amazon's transcripts. A stolen copy is a member's adapter, frozen at the moment of theft. A turned member switches to learning Google's traffic and leaves gossip; its control leaves gossip but keeps learning Amazon's.
 
-## 4. A toy model, and the economics of an accent
+## 4. A toy model: the accent as a dynamical system
 
 One update rule reproduces the direction of every result in Section 5; its constants are not fitted. Treat each agent's adapter as a point θ, with base Inkling at θ = 0. For small adapters symmetric KL is roughly a squared distance, so the border check measures distances between points. Each round, every agent moves toward what it hears (h), is pulled back to base by the anchor (β) and picks up sampling noise (ξ, variance σ²). With gossip, it then moves a fraction m toward its swarm's mean:
 
 $$
 \theta_i \leftarrow \theta_i + \eta\,(h_i - \theta_i) - \eta\beta\,\theta_i + \eta\,\xi_i, \qquad \theta_i \leftarrow (1-m)\,\theta_i + m\,\bar\theta_S
 $$
+
+**Parameters.** β, the anchor: pull back toward base. m, gossip: pull toward the swarm's mean (0 = words only). ε, cross-talk: share of what each agent hears from the other swarm. n: agents per swarm. η: learning rate.
 
 <iframe class="sim" src="sim.html" title="Interactive swarm accent model" loading="lazy"></iframe>
 
@@ -64,13 +66,13 @@ Splitting each agent into its swarm's mean and its own deviation gives five dyna
 | Listeners pass unless members gossip | An agent's update depends only on what it hears. Gossip gives members a pull the listener lacks. | Words-only: listener admitted. Gossip: refused every round. |
 | Stolen copies expire | The copy stands still while the swarm mean moves ≈ η²σ²/n per round. | Gossip: after one round. Words-only: after 6–10. |
 
-### The economics
+### Four trade-offs
 
-Treat the accent as something a swarm produces. It costs nothing to make, since drift makes it; its value is security; its price is capability; and it competes with openness, because agents also need to talk across swarms. The model turns these into four relationships, each shown live in the panel above.
+The system's steady state ties what the accent protects against to what it costs. Four relationships follow, each shown live in the panel above.
 
 **Security grows with drift.** A stolen copy stands still while the swarm moves on, so it stops passing after about n · bar/(η²σ²) rounds. Faster drift and a tighter swarm both shorten its life.
 
-**Drift costs capability.** The accent settles at a size of about ησ²/(2βn). A looser anchor buys a bigger accent with distance from base, a capability tax. The neutral anchor works by putting drift where it costs little.
+**Drift costs capability.** The accent settles at a size of about ησ²/(2βn). A looser anchor buys a bigger accent with distance from base, which costs capability. The neutral anchor works by putting drift where it costs little.
 
 **Openness erodes the accent.** If a fraction ε of what each agent hears comes from the other swarm, separation settles at
 
@@ -80,7 +82,7 @@ $$
 
 the form of Wright's island model, where an island's distinctness falls as 1/(1 + 4Nμ) with migration. The decline is smooth, with no threshold, and gossip lifts the whole curve.
 
-**Gossip turns a public good into a club good.** In words-only swarms, anyone in earshot acquires the accent for free. With gossip, only agents that share weights get it: a newcomer catches up in about 1/(η + m) rounds (two in our runs), but members must trust each other with their weights.
+**Gossip decides who can acquire the accent.** In words-only swarms, anyone in earshot picks it up. With gossip, only agents that share weights get it: a newcomer catches up in about 1/(η + m) rounds (two in our runs), but members must trust each other with their weights.
 
 The model omits topic pushes and nonlinear effects, and it overestimates how long stolen copies last (about 10 rounds with gossip, where we saw 1). Only its shapes should be compared with the experiments.
 

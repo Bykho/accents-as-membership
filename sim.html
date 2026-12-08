@@ -86,10 +86,10 @@ th{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;l
       <button data-p="words">Words only</button>
       <button data-p="open">Open border</button>
     </div>
-    <div class="dial"><label for="beta">Anchor β</label><output id="o-beta"></output><input id="beta" type="range" min="0" max="1" step="0.01"><small>Pull back toward base. High β erases accents; β = 0 lets them drift without limit.</small></div>
-    <div class="dial"><label for="m">Gossip m</label><output id="o-m"></output><input id="m" type="range" min="0" max="0.6" step="0.01"><small>Pull toward the swarm's average adapter. 0 = words only.</small></div>
-    <div class="dial"><label for="eps">Cross-talk ε</label><output id="o-eps"></output><input id="eps" type="range" min="0" max="0.5" step="0.01"><small>Share of what an agent hears that comes from the other swarm.</small></div>
-    <div class="dial"><label for="n">Agents per swarm n</label><output id="o-n"></output><input id="n" type="range" min="2" max="12" step="1"></div>
+    <div class="dial"><label for="beta">Anchor β</label><output id="o-beta"></output><input id="beta" type="range" min="0" max="1" step="0.01"><small>Pull back to base. High: no accent; zero: endless drift.</small></div>
+    <div class="dial"><label for="m">Gossip m</label><output id="o-m"></output><input id="m" type="range" min="0" max="0.6" step="0.01"><small>Pull toward the swarm's average. 0 = words only.</small></div>
+    <div class="dial"><label for="eps">Cross-talk ε</label><output id="o-eps"></output><input id="eps" type="range" min="0" max="0.5" step="0.01"><small>Share of what each agent hears from the other swarm.</small></div>
+    <div class="dial"><label for="n">Agents per swarm n</label><output id="o-n"></output><input id="n" type="range" min="2" max="12" step="1"><small>Bigger swarms drift more slowly.</small></div>
     <div class="stats" aria-live="polite">
       <span>Round</span><b id="s-round"></b>
       <span>Border check correct</span><b id="s-border"></b>
@@ -99,11 +99,11 @@ th{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;l
       <span hidden>Drift</span><b id="s-drift" hidden></b>
     </div>
     <div class="econ" aria-live="polite">
-      <span class="h">The economics</span>
-      <span>Security: a stolen copy lasts</span><b id="e-life"></b>
-      <span>Cost: capability tax (drift)</span><b id="e-cost"></b>
+      <span class="h">Steady state</span>
+      <span>A stolen copy lasts</span><b id="e-life"></b>
+      <span>Drift from base (capability cost)</span><b id="e-cost"></b>
       <span>Separation now → long run</span><b id="e-sep"></b>
-      <span>Good type <small id="e-good-why" style="color:var(--muted)"></small></span><b id="e-good"></b>
+      <span>Who can acquire the accent <small id="e-good-why" style="color:var(--muted)"></small></span><b id="e-good"></b>
     </div>
     <div class="row">
       <button id="pause">Pause</button>
@@ -127,7 +127,7 @@ th{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;l
   </div>
 </section>
 <section class="card">
-  <h2>The price of openness</h2>
+  <h2>Separation vs cross-talk</h2>
   <canvas id="phase" aria-label="Separation against cross-talk"></canvas>
   <p class="cap">Each point is a long simulation at the current β and n. Separation falls smoothly with cross-talk, as 1 + 1/(n(β + 2ε)) for words-only swarms; gossip lifts the whole curve.</p>
 </section>
@@ -228,7 +228,7 @@ function frame(){
     trailA.push(mean(W.A)); trailB.push(mean(W.B)); if (trailA.length > 120){ trailA.shift(); trailB.shift(); }
     $("s-round").textContent = W.round; $("s-ratio").textContent = fmt(M.ratio); $("s-border").textContent = Math.round(M.border*100) + "%";
     $("s-drift").textContent = fmt(M.drift); $("s-list").innerHTML = status(M.L); $("s-stolen").innerHTML = status(M.S);
-    // economics readouts
+    // steady-state readouts
     if (M.S && W.expired == null && !(M.S.nearA && M.S.rel <= 1)) W.expired = W.round - W.stolenAt;
     $("e-life").innerHTML = !M.S ? "no copy yet" : W.expired != null ? `${W.expired} rounds` : `still valid (${W.round - W.stolenAt} rounds)`;
     $("e-cost").textContent = fmt(M.drift);
@@ -236,8 +236,8 @@ function frame(){
     $("e-sep").textContent = P.m > 0 ? `${fmt(M.ratio)} → higher with gossip` : `${fmt(M.ratio)} → ${pred > 999 ? "∞" : fmt(pred)}`;
     listenHist.push(M.L.nearA && M.L.rel <= 1 ? 1 : 0); if (listenHist.length > 100) listenHist.shift();
     const share = listenHist.reduce((a,b)=>a+b,0)/listenHist.length;
-    $("e-good").innerHTML = share > 0.5 ? '<span class="pill public">public good</span>' : '<span class="pill club">club good</span>';
-    $("e-good-why").textContent = share > 0.5 ? "(listeners get in)" : "(members only)";
+    $("e-good").innerHTML = share > 0.5 ? '<span class="pill public">anyone listening</span>' : '<span class="pill club">members only</span>';
+    $("e-good-why").textContent = share > 0.5 ? "" : "";
 
   }
   drawMap();
