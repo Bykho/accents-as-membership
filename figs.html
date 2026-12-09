@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure preview</title>
+<meta name="description" content="Language-model agents that keep training on each other's messages grow group accents. The accent works as a membership check nobody issues.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#ffffff; --ink:#1b1b1f; --dim:#5f6068; --faint:#9a9aa3; --rule:#e7e7ec; --accent:#c2410c;
+          --amazon:#e07b2e; --google:#3b7fe0; --microsoft:#2a9d73; --red:#d9363e; --green:#2a9d73; --grey:#8a8a93; --panel:#fafafb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141418; --ink:#ececf1; --dim:#a3a3ad; --faint:#6c6c76; --rule:#2b2b33; --accent:#f08a4b;
+            --amazon:#f29a4a; --google:#5aa0ff; --microsoft:#4fd39a; --red:#ff5a5a; --green:#4fd39a; --grey:#9a9aa4; --panel:#1b1b21; }
+    img[src$=".svg"] { background:#fff; border-radius:6px; padding:6px; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:18.5px/1.65 "Source Serif 4", Georgia, serif; }
+  .bar { border-bottom:1px solid var(--rule); font:500 .9rem Inter, system-ui, sans-serif; }
+  .bar .in { max-width:740px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:22px; }
+  .bar .brand { font-weight:700; color:var(--ink); text-decoration:none; margin-right:auto; }
+  .bar a.tab { color:var(--dim); text-decoration:none; padding:4px 0; border-bottom:2px solid transparent; }
+  .bar a.tab[aria-current="page"] { color:var(--ink); border-bottom-color:var(--accent); }
+  main { max-width:740px; margin:0 auto; padding:0 20px 96px; }
+  .meta { font:400 .88rem Inter, system-ui, sans-serif; color:var(--dim); margin:40px 0 10px; }
+  h1 { font:700 2.4rem/1.12 Inter, system-ui, sans-serif; margin:0 0 .5rem; letter-spacing:-.025em; }
+  .authors { font:400 1rem Inter, system-ui, sans-serif; color:var(--dim); margin:0 0 1.6rem; }
+  h2 { font:700 1.5rem/1.3 Inter, system-ui, sans-serif; margin:3.2rem 0 .9rem; letter-spacing:-.015em; }
+  h2 .n { color:var(--accent); margin-right:.45rem; }
+  p { margin:0 0 1.05rem; }
+  a { color:var(--accent); }
+  strong { font-weight:600; }
+  img.hero, video, img.chart { display:block; width:100%; height:auto; border-radius:8px; margin:1.2rem 0 .5rem; }
+  .cap { font:400 .84rem/1.5 Inter, system-ui, sans-serif; color:var(--dim); margin:.3rem 0 1.8rem; }
+  .cap b { color:var(--ink); font-weight:600; }
+  ol.findings { padding-left:1.3rem; }
+  ol.findings li { margin:.55rem 0; }
+  ul.ev { list-style:none; padding:0; margin:1.2rem 0; }
+  ul.ev li { position:relative; padding-left:1.1rem; margin:.7rem 0; }
+  ul.ev li::before { content:"–"; position:absolute; left:0; color:var(--faint); }
+  .take { font-style:italic; }
+  .eq { font:400 1.02rem/1.6 "Source Serif 4", Georgia, serif; text-align:center; margin:1.2rem 0; overflow-x:auto; white-space:nowrap; }
+  .eq i { font-style:italic; }
+  .keys { font:400 .86rem/1.55 Inter, system-ui, sans-serif; color:var(--dim); background:var(--panel); border:1px solid var(--rule); border-radius:8px; padding:10px 14px; margin:0 0 1.2rem; }
+  .keys b { color:var(--ink); font-weight:600; }
+  /* stepped figures */
+  figure.step { margin:1.6rem 0 .4rem; }
+  figure.step canvas { display:block; width:100%; height:auto; aspect-ratio: 700 / 330; background:var(--panel); border:1px solid var(--rule); border-radius:10px; }
+  .ctrl { display:flex; align-items:center; gap:8px; margin-top:12px; font:500 .84rem Inter, system-ui, sans-serif; }
+  .ctrl button { font:inherit; display:inline-flex; align-items:center; gap:6px; padding:5px 12px 5px 6px; border-radius:99px; border:1px solid var(--rule); background:var(--bg); color:var(--dim); cursor:pointer; }
+  .ctrl button .k { display:inline-grid; place-items:center; width:19px; height:19px; border-radius:50%; background:var(--rule); color:var(--dim); font-size:.72rem; font-weight:700; }
+  .ctrl button[aria-pressed="true"] { border-color:var(--accent); color:var(--ink); }
+  .ctrl button[aria-pressed="true"] .k { background:var(--accent); color:#fff; }
+  .ctrl .pause { margin-left:auto; padding:5px 10px; }
+  .stepcap { font:400 .86rem/1.5 Inter, system-ui, sans-serif; color:var(--dim); margin:.7rem 0 0; min-height:2.6em; }
+  .stepcap b { color:var(--ink); }
+  iframe.sim { display:block; border:0; width:min(1080px, calc(100vw - 24px)); height:1400px; position:relative; left:50%; transform:translateX(-50%); margin:1.6rem 0 .4rem; background:transparent; }
+  .foot { font:400 .84rem/1.6 Inter, system-ui, sans-serif; color:var(--dim); border-top:1px solid var(--rule); margin-top:3rem; padding-top:1rem; }
+  @media (max-width:600px) { body { font-size:17px; } h1 { font-size:1.9rem; } .ctrl { flex-wrap:wrap; } }
+</style>
+</head>
+<body><main>
+<h1 style="margin-top:32px">Figure preview</h1>
+<h2>Swarms grow accents</h2>
+<figure class="step"><canvas data-fig="accent" width="1400" height="660"></canvas><div class="ctrl"></div><p class="stepcap"></p></figure>
+<h2>Who gets in</h2>
+<figure class="step"><canvas data-fig="blank" width="1400" height="660"></canvas><div class="ctrl"></div><p class="stepcap"></p></figure>
+<script src="assets/figs.js"></script></main></body></html>

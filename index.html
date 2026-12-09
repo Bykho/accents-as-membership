@@ -96,6 +96,13 @@
   </figure>
   <p class="cap"><b>Figure 2.</b> One round inside the Amazon swarm. Outlines stand for next-token distributions.</p>
 
+  <p>What does an accent look like? Ask an agent from each swarm the same question, round after round (<a href="#fa">Fig. 3</a>).</p>
+  <figure class="step" id="fa">
+    <canvas data-fig="accent" width="1400" height="660" aria-label="Animated: two agents answer the same prompt as their swarms drift apart"></canvas>
+    <div class="ctrl"></div><p class="stepcap"></p>
+  </figure>
+  <p class="cap"><b>Figure 3.</b> The same prompt answered by an Amazon agent and a Google agent as rounds pass. Illustrative sentences.</p>
+
   <p>To read the accent, a verifier sends an agent 16 everyday prompts and records its next-token distribution at every position. Distance between two agents is the mean symmetric KL. A challenger is admitted to a swarm if that swarm is its nearest and it sits no farther from the members than the widest gap between two of them.</p>
   <ul class="ev">
     <li><strong>The accent is not the topic.</strong> Amazon and a control swarm, Amazon 2, share every prompt and still end 9–16.5 times farther apart than two Amazon members.</li>
@@ -104,16 +111,16 @@
   <p class="take">A swarm that only hears itself drifts away from everyone else, and the drift is readable.</p>
 
   <h2 id="s2"><span class="n">2</span>Weight averaging turns the accent into a membership card</h2>
-  <p>We tried four ways into the Amazon swarm: join it properly, listen to all of its traffic, train on its transcripts, or steal a member's weights (<a href="#f3">Fig. 3</a>).</p>
+  <p>We tried four ways into the Amazon swarm: join it properly, listen to all of its traffic, train on its transcripts, or steal a member's weights (<a href="#f3">Fig. 4</a>).</p>
 
   <figure class="step" id="f3">
-    <canvas data-fig="border" width="1400" height="660" aria-label="Animated: who gets past the border"></canvas>
+    <canvas data-fig="blank" width="1400" height="660" aria-label="Animated: who gets in, read as next-word odds"></canvas>
     <div class="ctrl"></div><p class="stepcap"></p>
   </figure>
-  <p class="cap"><b>Figure 3.</b> Accent space. The dashed ring is the admission bar around the Amazon swarm, which keeps drifting.</p>
+  <p class="cap"><b>Figure 4.</b> Who gets in, read as next-word odds on one blank. The bar is the widest gap between two members. Illustrative numbers.</p>
 
   <img class="chart" src="assets/figure4_distance.svg" alt="Distance to the Amazon swarm for the newcomer, listener and stolen copy, rounds 15 to 30, with the admission bar">
-  <p class="cap"><b>Figure 4.</b> Measured distance to the Amazon swarm for three challengers entering at round 15. Below the dashed bar means admitted.</p>
+  <p class="cap"><b>Figure 5.</b> Measured distance to the Amazon swarm for three challengers entering at round 15. Below the dashed bar means admitted.</p>
 
   <ul class="ev">
     <li><strong>A newcomer is in within two rounds.</strong> It joins at round 15, is admitted at round 17 and passes 12 of the next 14 checks.</li>
@@ -124,13 +131,13 @@
   <p class="take">Belonging takes part in the weight exchange, not just hearing.</p>
 
   <h2 id="s3"><span class="n">3</span>A defector is caught in one round</h2>
-  <p>At round 36 one Amazon agent quietly starts learning from Google's traffic and stops averaging with its swarm. Its credentials do not change. Its accent does (<a href="#f5">Fig. 5</a>).</p>
+  <p>At round 36 one Amazon agent quietly starts learning from Google's traffic and stops averaging with its swarm. Its credentials do not change. Its accent does (<a href="#f5">Fig. 6</a>).</p>
 
   <figure class="step" id="f5">
     <canvas data-fig="turn" width="1400" height="660" aria-label="Animated: a member defects and is flagged"></canvas>
     <div class="ctrl"></div><p class="stepcap"></p>
   </figure>
-  <p class="cap"><b>Figure 5.</b> A turned member leaves its swarm's ring before it reaches the rival's.</p>
+  <p class="cap"><b>Figure 6.</b> A turned member leaves its swarm's ring before it reaches the rival's.</p>
 
   <ul class="ev">
     <li><strong>Flagged at round 37</strong>, one round after switching, while still nearest Amazon.</li>
@@ -145,7 +152,7 @@
   <p class="keys"><b>β</b> anchor: pull back to base · <b>m</b> gossip: pull toward the swarm's mean (0 = words only) · <b>ε</b> cross-talk: share heard from the other swarm · <b>n</b> agents per swarm · <b>η</b> learning rate</p>
 
   <iframe class="sim" src="sim.html" title="Interactive swarm accent model" loading="lazy"></iframe>
-  <p class="cap"><b>Figure 6.</b> The model, live. Pick a preset or move the dials; a copy of an A member is stolen at round 600.</p>
+  <p class="cap"><b>Figure 7.</b> The model, live. Pick a preset or move the dials; a copy of an A member is stolen at round 600.</p>
 
   <ul class="ev">
     <li><strong>Security grows with drift.</strong> A stolen copy stands still while the swarm moves on, so it lasts about <i>n</i>·bar/(<i>η</i>²<i>σ</i>²) rounds.</li>
@@ -334,7 +341,9 @@ const turnFig = {
 // ---------- stepper ----------
 const FIGS = { round: roundFig, border: borderFig, turn: turnFig };
 document.querySelectorAll("figure.step").forEach(fig => {
-  const canvas = fig.querySelector("canvas"), spec = FIGS[canvas.dataset.fig], ctrl = fig.querySelector(".ctrl"), cap = fig.querySelector(".stepcap");
+  const canvas = fig.querySelector("canvas"), spec = FIGS[canvas.dataset.fig];
+  if (!spec) return;
+  const ctrl = fig.querySelector(".ctrl"), cap = fig.querySelector(".stepcap");
   let step = Math.min(spec.steps.length - 1, +(new URLSearchParams(location.search).get('step') || 0)), start = performance.now(), paused = false, pausedAt = 0, visible = true;
   const btns = spec.steps.map((st, i) => { const b = document.createElement("button"); b.innerHTML = `<span class="k">${i + 1}</span>${st.name}`; b.onclick = () => go(i); ctrl.appendChild(b); return b; });
   const pb = document.createElement("button"); pb.className = "pause"; pb.setAttribute("aria-label", "Pause"); pb.textContent = "❚❚"; ctrl.appendChild(pb);
@@ -362,5 +371,6 @@ document.querySelectorAll("figure.step").forEach(fig => {
 window.addEventListener("message", e => { if (e.data && e.data.simHeight) document.querySelectorAll("iframe.sim").forEach(f => { if (f.contentWindow === e.source) f.style.height = (e.data.simHeight + 4) + "px"; }); });
 })();
 </script>
+<script src="assets/figs.js"></script>
 </body>
 </html>
