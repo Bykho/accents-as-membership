@@ -6,7 +6,8 @@ Language-model agents that keep training on each other's messages develop group 
 
 ## Layout
 
-- `paper.md`: the paper. Edit this file and push; the page updates.
+- `blog.html`: the short, blog-style version (Blog tab) with stepped animated figures.
+- `paper.md`: the full paper (Paper tab). Edit this file and push; the page updates.
 - `index.html`: page template (renders the Markdown, typesets the math).
 - `assets/`: figures and videos.
 - `sim.html`: the interactive toy model, embedded in Section 5.
