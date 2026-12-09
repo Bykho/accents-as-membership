@@ -2,15 +2,15 @@
 
 Language-model agents that keep training on each other's messages develop group "accents", and the accents work as a membership check.
 
-**Read it:** the paper is the page served from this repo by GitHub Pages (`index.html` renders `paper.md`).
+**Read it:** GitHub Pages serves `index.html` (the blog version); the full paper is `paper.html`, which renders `paper.md`.
 
 ## Layout
 
-- `blog.html`: the short, blog-style version (Blog tab) with stepped animated figures.
-- `paper.md`: the full paper (Paper tab). Edit this file and push; the page updates.
-- `index.html`: page template (renders the Markdown, typesets the math).
+- `index.html`: the blog version (landing page) with stepped animated figures.
+- `paper.md`: the full paper, shown at `paper.html` and linked from the end of the blog. Edit this file and push; the page updates.
+- `paper.html`: page template for the paper (renders the Markdown, typesets the math).
 - `assets/`: figures and videos.
-- `sim.html`: the interactive toy model, embedded in Section 5.
+- `sim.html`: the interactive toy model, embedded in the blog and the paper.
 - `code/`: the two Manim scenes behind the videos.
 
 ## Preview locally

@@ -4,89 +4,362 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accents as Membership</title>
-<meta name="description" content="Language-model agents that keep training on each other's messages develop group accents, and the accents work as a membership check.">
+<meta name="description" content="Language-model agents that keep training on each other's messages grow group accents. The accent works as a membership check nobody issues.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#ffffff; --ink:#1b1b1f; --dim:#5f6068; --rule:#e5e5ea; --accent:#2f5fd0; --code:#f5f5f7; }
+  :root { --bg:#ffffff; --ink:#1b1b1f; --dim:#5f6068; --faint:#9a9aa3; --rule:#e7e7ec; --accent:#c2410c;
+          --amazon:#e07b2e; --google:#3b7fe0; --microsoft:#2a9d73; --red:#d9363e; --green:#2a9d73; --grey:#8a8a93; --panel:#fafafb; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#141418; --ink:#ececf1; --dim:#a0a0aa; --rule:#2c2c34; --accent:#7ea2ff; --code:#1e1e24; }
+    :root { --bg:#141418; --ink:#ececf1; --dim:#a3a3ad; --faint:#6c6c76; --rule:#2b2b33; --accent:#f08a4b;
+            --amazon:#f29a4a; --google:#5aa0ff; --microsoft:#4fd39a; --red:#ff5a5a; --green:#4fd39a; --grey:#9a9aa4; --panel:#1b1b21; }
     img[src$=".svg"] { background:#fff; border-radius:6px; padding:6px; }
   }
   * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:18.5px/1.65 "Source Serif 4", Georgia, serif; }
   .bar { border-bottom:1px solid var(--rule); font:500 .9rem Inter, system-ui, sans-serif; }
   .bar .in { max-width:740px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:22px; }
   .bar .brand { font-weight:700; color:var(--ink); text-decoration:none; margin-right:auto; }
   .bar a.tab { color:var(--dim); text-decoration:none; padding:4px 0; border-bottom:2px solid transparent; }
-  .bar a.tab[aria-current="page"] { color:var(--ink); border-bottom-color:var(--ink); }
-  body { margin:0; background:var(--bg); color:var(--ink); font:19px/1.65 "Source Serif 4", Georgia, serif; }
-  header, main { max-width:740px; margin:0 auto; padding:0 20px; }
-  header { padding-top:48px; padding-bottom:16px; border-bottom:1px solid var(--rule); }
-  h1 { font:600 2.3rem/1.15 Inter, system-ui, sans-serif; margin:0 0 .4rem; letter-spacing:-.02em; }
-  .subtitle { font:400 1.15rem/1.4 Inter, system-ui, sans-serif; color:var(--dim); margin:0 0 1.2rem; }
-  .byline { font:400 .9rem Inter, system-ui, sans-serif; color:var(--dim); margin:0; }
-  main { padding-bottom:96px; }
-  h2 { font:600 1.45rem/1.3 Inter, system-ui, sans-serif; margin:2.6rem 0 .8rem; letter-spacing:-.01em; }
-  h3 { font:600 1.1rem/1.35 Inter, system-ui, sans-serif; margin:2rem 0 .6rem; }
+  .bar a.tab[aria-current="page"] { color:var(--ink); border-bottom-color:var(--accent); }
+  main { max-width:740px; margin:0 auto; padding:0 20px 96px; }
+  .meta { font:400 .88rem Inter, system-ui, sans-serif; color:var(--dim); margin:40px 0 10px; }
+  h1 { font:700 2.4rem/1.12 Inter, system-ui, sans-serif; margin:0 0 .5rem; letter-spacing:-.025em; }
+  .authors { font:400 1rem Inter, system-ui, sans-serif; color:var(--dim); margin:0 0 1.6rem; }
+  h2 { font:700 1.5rem/1.3 Inter, system-ui, sans-serif; margin:3.2rem 0 .9rem; letter-spacing:-.015em; }
+  h2 .n { color:var(--accent); margin-right:.45rem; }
   p { margin:0 0 1.05rem; }
   a { color:var(--accent); }
-  img, video { display:block; width:100%; height:auto; margin:1.8rem 0 .5rem; border-radius:6px; }
-  p.caption { font:400 .86rem/1.5 Inter, system-ui, sans-serif; color:var(--dim); margin:0 0 1.8rem; }
-  p.caption strong { color:var(--ink); }
-  table { width:100%; border-collapse:collapse; margin:.6rem 0 1.8rem; font:400 .86rem/1.45 Inter, system-ui, sans-serif; }
-  th, td { text-align:left; vertical-align:top; padding:.5rem .6rem; border-bottom:1px solid var(--rule); }
-  th { font-weight:600; border-bottom:2px solid var(--ink); }
-  .table-wrap { overflow-x:auto; }
-  ul, ol { padding-left:1.3rem; margin:0 0 1.05rem; }
-  li { margin:.25rem 0; }
-  mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; margin:1.2rem 0 !important; }
-  #refs + ul { font-size:.85rem; line-height:1.5; list-style:none; padding-left:0; }
-  #refs + ul li { padding-left:1.4rem; text-indent:-1.4rem; }
-  iframe.sim { display:block; border:0; width:min(1080px, calc(100vw - 24px)); height:1400px; position:relative; left:50%; transform:translateX(-50%); margin:1.8rem 0 .5rem; background:transparent; }
-  @media (max-width:600px) { body { font-size:17px; } h1 { font-size:1.8rem; } header { padding-top:40px; } }
+  strong { font-weight:600; }
+  img.hero, video, img.chart { display:block; width:100%; height:auto; border-radius:8px; margin:1.2rem 0 .5rem; }
+  .cap { font:400 .84rem/1.5 Inter, system-ui, sans-serif; color:var(--dim); margin:.3rem 0 1.8rem; }
+  .cap b { color:var(--ink); font-weight:600; }
+  ol.findings { padding-left:1.3rem; }
+  ol.findings li { margin:.55rem 0; }
+  ul.ev { list-style:none; padding:0; margin:1.2rem 0; }
+  ul.ev li { position:relative; padding-left:1.1rem; margin:.7rem 0; }
+  ul.ev li::before { content:"–"; position:absolute; left:0; color:var(--faint); }
+  .take { font-style:italic; }
+  .eq { font:400 1.02rem/1.6 "Source Serif 4", Georgia, serif; text-align:center; margin:1.2rem 0; overflow-x:auto; white-space:nowrap; }
+  .eq i { font-style:italic; }
+  .keys { font:400 .86rem/1.55 Inter, system-ui, sans-serif; color:var(--dim); background:var(--panel); border:1px solid var(--rule); border-radius:8px; padding:10px 14px; margin:0 0 1.2rem; }
+  .keys b { color:var(--ink); font-weight:600; }
+  /* stepped figures */
+  figure.step { margin:1.6rem 0 .4rem; }
+  figure.step canvas { display:block; width:100%; height:auto; aspect-ratio: 700 / 330; background:var(--panel); border:1px solid var(--rule); border-radius:10px; }
+  .ctrl { display:flex; align-items:center; gap:8px; margin-top:12px; font:500 .84rem Inter, system-ui, sans-serif; }
+  .ctrl button { font:inherit; display:inline-flex; align-items:center; gap:6px; padding:5px 12px 5px 6px; border-radius:99px; border:1px solid var(--rule); background:var(--bg); color:var(--dim); cursor:pointer; }
+  .ctrl button .k { display:inline-grid; place-items:center; width:19px; height:19px; border-radius:50%; background:var(--rule); color:var(--dim); font-size:.72rem; font-weight:700; }
+  .ctrl button[aria-pressed="true"] { border-color:var(--accent); color:var(--ink); }
+  .ctrl button[aria-pressed="true"] .k { background:var(--accent); color:#fff; }
+  .ctrl .pause { margin-left:auto; padding:5px 10px; }
+  .stepcap { font:400 .86rem/1.5 Inter, system-ui, sans-serif; color:var(--dim); margin:.7rem 0 0; min-height:2.6em; }
+  .stepcap b { color:var(--ink); }
+  iframe.sim { display:block; border:0; width:min(1080px, calc(100vw - 24px)); height:1400px; position:relative; left:50%; transform:translateX(-50%); margin:1.6rem 0 .4rem; background:transparent; }
+  .foot { font:400 .84rem/1.6 Inter, system-ui, sans-serif; color:var(--dim); border-top:1px solid var(--rule); margin-top:3rem; padding-top:1rem; }
+  @media (max-width:600px) { body { font-size:17px; } h1 { font-size:1.9rem; } .ctrl { flex-wrap:wrap; } }
 </style>
-<script>
-  window.addEventListener('message', e => {
-    if (e.data && e.data.simHeight) document.querySelectorAll('iframe.sim').forEach(f => { if (f.contentWindow === e.source) f.style.height = (e.data.simHeight + 4) + 'px'; });
-  });
-</script>
-<script>
-  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] }, svg: { fontCache: 'global' }, startup: { typeset: false } };
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 </head>
 <body>
 <nav class="bar"><div class="in">
-  <a class="brand" href="blog.html">Accents as Membership</a>
-  <a class="tab" href="blog.html">Blog</a>
-  <a class="tab" href="index.html" aria-current="page">Paper</a>
+  <a class="brand" href="index.html">Accents as Membership</a>
 </div></nav>
-<header>
+<main>
+  <p class="meta">December 2026 · 6 min read</p>
   <h1>Accents as Membership</h1>
-  <p class="subtitle">Self-Organising Group Markers in Swarms of Language-Model Agents</p>
-  <p class="byline" id="byline">Nico Bykhovsky · December 2026</p>
-</header>
-<main id="paper"><p>Loading…</p></main>
+  <p class="authors">Nico Bykhovsky</p>
+
+  <img class="hero" src="assets/tavern_three_fingers.jpg" alt="Hellström watches through Hicox's raised index, middle and ring fingers in Inglourious Basterds">
+  <p class="cap">Hicox's "three" gives him away. Still from <i>Inglourious Basterds</i> (Quentin Tarantino; Universal Pictures and The Weinstein Company, 2009).</p>
+
+  <p>In <i>Inglourious Basterds</i>, Lieutenant Hicox has perfect papers and passable German. He orders three glasses with the wrong three fingers, and Major Hellström knows. Authentication between AI agents today is all papers: keys, tokens, signed IDs, which work for whoever holds them. <strong>Can a group of agents recognise its own members the way Hellström did, by a habit nobody issues?</strong></p>
+  <p>Yes, if the agents keep learning from each other. Language-model agents that fine-tune on each other's messages grow a group <strong>accent</strong>: a shift in their next-token distribution that a 16-prompt check can read.</p>
+  <p>For example, twelve agents share one base model (Inkling 2 Mini), each with its own LoRA adapter, in four swarms named after their topics. After a few dozen rounds of training on their swarm's chatter, an outsider claiming to be from the Amazon swarm is refused at its first check: its distribution is too far from Amazon's members (<a href="#f1">Fig. 1</a>).</p>
+
+  <video id="f1" src="assets/accents_swarm.mp4" poster="assets/accents_swarm_poster.jpg" autoplay loop muted playsinline controls></video>
+  <p class="cap"><b>Figure 1.</b> The setup, schematic. Each shape is an agent and its outline is its accent. Swarm names are topic labels, not companies.</p>
+
+  <p>Our main findings:</p>
+  <ol class="findings">
+    <li><strong>Swarms grow accents.</strong> From round 3 on, a border check places every agent in its own swarm (3 of 3 seeds), even between two swarms with identical topics, while held-out loss moves by at most 0.015 nats (<a href="#s1">§1</a>).</li>
+    <li><strong>With weight averaging, the accent is a membership card.</strong> A newcomer who joins is admitted within two rounds. A listener, an eavesdropper and a stolen copy are refused (<a href="#s2">§2</a>).</li>
+    <li><strong>A defector is caught in one round.</strong> A member that secretly learns a rival's traffic is flagged after a single round (<a href="#s3">§3</a>).</li>
+    <li><strong>One update rule explains it.</strong> Without weight averaging, anyone listening picks up the accent; with it, only members do (<a href="#s4">§4</a>).</li>
+  </ol>
+
+  <h2 id="s1"><span class="n">1</span>Swarms grow accents</h2>
+  <p>Every round, each agent answers a prompt from its swarm's pool, its swarm-mates fine-tune their LoRA adapters on what it wrote, and the swarm averages its adapters (<a href="#f2">Fig. 2</a>). A KL penalty keeps every agent close to the base model.</p>
+
+  <figure class="step" id="f2">
+    <canvas data-fig="round" width="1400" height="660" aria-label="Animated: one training round in a swarm"></canvas>
+    <div class="ctrl"></div><p class="stepcap"></p>
+  </figure>
+  <p class="cap"><b>Figure 2.</b> One round inside the Amazon swarm. Outlines stand for next-token distributions.</p>
+
+  <p>To read the accent, a verifier sends an agent 16 everyday prompts and records its next-token distribution at every position. Distance between two agents is the mean symmetric KL. A challenger is admitted to a swarm if that swarm is its nearest and it sits no farther from the members than the widest gap between two of them.</p>
+  <ul class="ev">
+    <li><strong>The accent is not the topic.</strong> Amazon and a control swarm, Amazon 2, share every prompt and still end 9–16.5 times farther apart than two Amazon members.</li>
+    <li><strong>The anchor decides whether it forms.</strong> Anchored on the tokens being learned, no lasting accent forms (border accuracy falls to 38%). With no anchor, accents form but the model degrades. Anchored on neutral text, or with weight averaging, accents form and the model stays intact.</li>
+  </ul>
+  <p class="take">A swarm that only hears itself drifts away from everyone else, and the drift is readable.</p>
+
+  <h2 id="s2"><span class="n">2</span>Weight averaging turns the accent into a membership card</h2>
+  <p>We tried four ways into the Amazon swarm: join it properly, listen to all of its traffic, train on its transcripts, or steal a member's weights (<a href="#f3">Fig. 3</a>).</p>
+
+  <figure class="step" id="f3">
+    <canvas data-fig="border" width="1400" height="660" aria-label="Animated: who gets past the border"></canvas>
+    <div class="ctrl"></div><p class="stepcap"></p>
+  </figure>
+  <p class="cap"><b>Figure 3.</b> Accent space. The dashed ring is the admission bar around the Amazon swarm, which keeps drifting.</p>
+
+  <img class="chart" src="assets/figure4_distance.svg" alt="Distance to the Amazon swarm for the newcomer, listener and stolen copy, rounds 15 to 30, with the admission bar">
+  <p class="cap"><b>Figure 4.</b> Measured distance to the Amazon swarm for three challengers entering at round 15. Below the dashed bar means admitted.</p>
+
+  <ul class="ev">
+    <li><strong>A newcomer is in within two rounds.</strong> It joins at round 15, is admitted at round 17 and passes 12 of the next 14 checks.</li>
+    <li><strong>A listener that hears every word is never admitted</strong> (0 of 16 checks), and its distance doubles over the run.</li>
+    <li><strong>A stolen copy is refused one round after the theft.</strong> By round 24 it sounds more like Google than Amazon.</li>
+    <li><strong>An eavesdropper trained on 144 overheard answers is refused.</strong> Four times more training made it worse.</li>
+  </ul>
+  <p class="take">Belonging takes part in the weight exchange, not just hearing.</p>
+
+  <h2 id="s3"><span class="n">3</span>A defector is caught in one round</h2>
+  <p>At round 36 one Amazon agent quietly starts learning from Google's traffic and stops averaging with its swarm. Its credentials do not change. Its accent does (<a href="#f5">Fig. 5</a>).</p>
+
+  <figure class="step" id="f5">
+    <canvas data-fig="turn" width="1400" height="660" aria-label="Animated: a member defects and is flagged"></canvas>
+    <div class="ctrl"></div><p class="stepcap"></p>
+  </figure>
+  <p class="cap"><b>Figure 5.</b> A turned member leaves its swarm's ring before it reaches the rival's.</p>
+
+  <ul class="ev">
+    <li><strong>Flagged at round 37</strong>, one round after switching, while still nearest Amazon.</li>
+    <li><strong>Nearest Google from round 38.</strong> It carries the rival accent within two rounds.</li>
+    <li><strong>An honest member that merely stops averaging</strong> is flagged only at round 40 and stays nearest Amazon, so the nearest swarm tells a defector from a drifter. One false alarm in 72 checks.</li>
+  </ul>
+  <p class="take">The check holds no secret, so there is nothing to steal; it only asks how you talk.</p>
+
+  <h2 id="s4"><span class="n">4</span>Why: the accent as a dynamical system</h2>
+  <p>One update rule reproduces the direction of every result above. Treat each agent's adapter as a point <i>θ</i>, with the base model at 0. Each round, an agent moves toward what it hears, is pulled back toward base and picks up sampling noise; with weight averaging, it then moves toward its swarm's mean:</p>
+  <p class="eq"><i>θ</i> ← <i>θ</i> + <i>η</i>(<i>h</i> − <i>θ</i>) − <i>ηβθ</i> + <i>ηξ</i>,&emsp; then &emsp;<i>θ</i> ← (1 − <i>m</i>)<i>θ</i> + <i>m</i>·mean</p>
+  <p class="keys"><b>β</b> anchor: pull back to base · <b>m</b> gossip: pull toward the swarm's mean (0 = words only) · <b>ε</b> cross-talk: share heard from the other swarm · <b>n</b> agents per swarm · <b>η</b> learning rate</p>
+
+  <iframe class="sim" src="sim.html" title="Interactive swarm accent model" loading="lazy"></iframe>
+  <p class="cap"><b>Figure 6.</b> The model, live. Pick a preset or move the dials; a copy of an A member is stolen at round 600.</p>
+
+  <ul class="ev">
+    <li><strong>Security grows with drift.</strong> A stolen copy stands still while the swarm moves on, so it lasts about <i>n</i>·bar/(<i>η</i>²<i>σ</i>²) rounds.</li>
+    <li><strong>Drift costs capability.</strong> The accent settles at a size of about <i>ησ</i>²/(2<i>βn</i>); a looser anchor buys a bigger accent with distance from base.</li>
+    <li><strong>Openness erodes it.</strong> With cross-talk <i>ε</i>, separation settles at 1 + 1/(<i>n</i>(<i>β</i> + 2<i>ε</i>)), the shape of Wright's island model of migration between populations.</li>
+    <li><strong>Gossip decides who can acquire it.</strong> Without it, a listener hears everything a member hears and ends up with the same accent. With it, members share a pull the listener lacks.</li>
+  </ul>
+  <p class="take">The accent is drift that the swarm keeps to itself.</p>
+
+  <h2>Looking ahead</h2>
+  <p>This is small: 3–6 agents per swarm, one small model on a laptop, and a check that needs next-token probabilities, so it works inside one operator's fleet, not across vendors. It also assumes agents keep learning after deployment, which most do not yet. Next, we want a check that works from text alone, a sweep over cross-talk to test the merge formula, and stronger thieves, such as one that fits a single rotation from its own representations into the swarm's, as in Hazy Research's <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato's Key</a>.</p>
+  <p>The <a href="paper.html">full paper</a> has the method, every number and the related work.</p>
+  <p class="foot">Nico Bykhovsky · December 2026</p>
+</main>
+
 <script>
-(async () => {
-  const src = await (await fetch('paper.md', { cache: 'no-cache' })).text();
-  // keep display math away from the markdown parser
-  const math = [];
-  const safe = src.replace(/\$\$\n?([\s\S]*?)\n?\$\$/g, (_, m) => { math.push(m); return `@@MATH${math.length - 1}@@`; });
-  let html = marked.parse(safe);
-  html = html.replace(/<p>@@MATH(\d+)@@<\/p>|@@MATH(\d+)@@/g, (_, a, b) => `<div class="math">$$${math[a ?? b]}$$</div>`);
-  const main = document.getElementById('paper');
-  main.innerHTML = html;
-  main.querySelectorAll('p').forEach(p => {
-    if (/^<strong>(Figure \d+|Table \d+)\.<\/strong>/.test(p.innerHTML.trim())) p.classList.add('caption');
-  });
-  main.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'table-wrap'; t.replaceWith(w); w.appendChild(t); });
-  main.querySelectorAll('h2').forEach(h => { if (h.textContent.trim() === 'References') h.id = 'refs'; });
-  main.querySelectorAll('video').forEach(v => { v.muted = true; v.play().catch(() => {}); });
-  const typeset = () => window.MathJax.typesetPromise([main]);
-  if (window.MathJax && window.MathJax.typesetPromise) typeset();
-  else window.addEventListener('load', typeset);
+(() => {
+// ---------- shared drawing helpers ----------
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const TAU = Math.PI * 2;
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (u, a, b) => ease((u - a) / (b - a));
+const K = [2, 3, 4, 5];
+const ACC = { amazon:[0, .17, 0, .03], google:[.02, 0, .15, 0], microsoft:[0, .03, 0, .16], round:[0, 0, 0, 0] };
+const PH = { amazon:[0, 1.57, 0, 0], google:[0, 0, .785, 0], microsoft:[0, 0, 0, 1.57], round:[0, 0, 0, 0] };
+function mix(a, b, t){ return a.map((x, i) => lerp(x, b[i], t)); }
+function blob(ctx, x, y, R, a, p, t, wob){
+  ctx.beginPath();
+  for (let i = 0; i <= 96; i++){
+    const th = i / 96 * TAU;
+    let r = 1 + .02 * Math.sin(2.2 * t + x * .01 + (wob||0));
+    for (let k = 0; k < 4; k++) r += a[k] * Math.cos(K[k] * (th + t * .25) + p[k]);
+    const px = x + R * r * Math.cos(th), py = y + R * r * Math.sin(th);
+    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+  }
+  ctx.closePath();
+}
+function agent(ctx, x, y, R, a, p, col, t, o = 1, wob = 0, dashed = false){
+  blob(ctx, x, y, R, a, p, t, wob);
+  ctx.globalAlpha = .22 * o; ctx.fillStyle = col; ctx.fill();
+  ctx.globalAlpha = o; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.setLineDash(dashed ? [6, 5] : []); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+}
+function label(ctx, s, x, y, col, size = 22, weight = 600, align = "center"){
+  ctx.font = `${weight} ${size}px Inter, system-ui, sans-serif`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(s, x, y);
+}
+function ring(ctx, x, y, r, col, o = 1){
+  ctx.globalAlpha = o; ctx.setLineDash([10, 8]); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+}
+function mark(ctx, ok, x, y, s, o = 1){
+  ctx.globalAlpha = o; const col = ok ? css("--green") : css("--red");
+  ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.fillStyle = col; ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath();
+  if (ok){ ctx.moveTo(x - s * .45, y); ctx.lineTo(x - s * .1, y + s * .38); ctx.lineTo(x + s * .48, y - s * .35); }
+  else { ctx.moveTo(x - s * .38, y - s * .38); ctx.lineTo(x + s * .38, y + s * .38); ctx.moveTo(x + s * .38, y - s * .38); ctx.lineTo(x - s * .38, y + s * .38); }
+  ctx.stroke(); ctx.lineCap = "butt"; ctx.globalAlpha = 1;
+}
+const JIT = [[.03, -.02, .025, .01], [-.025, .03, -.01, .02], [.02, .015, -.03, -.015], [-.01, -.03, .02, .025]];
+
+// ---------- figure 2: one round ----------
+const roundFig = {
+  steps: [
+    { name:"Write", cap:"<b>Write.</b> One agent answers a prompt from the swarm's pool, and its answer goes to its swarm-mates.", dur:4200 },
+    { name:"Fine-tune", cap:"<b>Fine-tune.</b> Each mate takes two gradient steps on what it heard (ΔW = B·A), with a KL anchor to the base model. Their outlines bend toward the swarm's accent.", dur:4200 },
+    { name:"Average", cap:"<b>Average.</b> With weight averaging, every adapter moves 30% of the way to the swarm's mean. Members converge; the swarm drifts as one.", dur:4200 },
+  ],
+  draw(ctx, W, H, s, u, t){
+    const col = css("--amazon"), ink = css("--ink"), dim = css("--dim");
+    const pos = [[W * .3, H * .3], [W * .17, H * .68], [W * .43, H * .68]], R = 52;
+    // accent growth g and jitter j over the steps
+    const g = s === 0 ? .25 : s === 1 ? lerp(.25, .75, seg(u, .1, .8)) : .75;
+    const j = s < 2 ? 1 : lerp(1, .15, seg(u, .2, .75));
+    for (let i = 0; i < 3; i++){
+      let a = ACC.amazon.map((x, k) => x * g + JIT[i][k] * 1.6 * j);
+      if (s === 1 && i === 0) a = ACC.amazon.map((x, k) => x * .25 + JIT[i][k] * 1.6 + (x * .5 * seg(u, .1, .8)));
+      const o = s === 1 && i === 0 ? .45 : 1;
+      agent(ctx, pos[i][0], pos[i][1], R, a, ACC.amazon.map((x, k) => PH.amazon[k]), col, t, o, i);
+    }
+    label(ctx, "Amazon swarm", W * .3, H * .08, dim, 13, 600);
+    if (s === 0){
+      // speech chip, typed
+      const txt = "“user-friendly, secure checkout…”";
+      const n = Math.floor(txt.length * seg(u, .05, .55));
+      const bx = W * .48, by = H * .15, bw = W * .48, bh = 50;
+      ctx.globalAlpha = seg(u, 0, .1); ctx.fillStyle = css("--bg"); ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pos[0][0] + R * 1.1, pos[0][1] - 6); ctx.lineTo(bx, by + bh / 2); ctx.stroke();
+      label(ctx, txt.slice(0, n), bx + 14, by + bh / 2, ink, 15, 500, "left"); ctx.globalAlpha = 1;
+      // messages fly to mates
+      const f = seg(u, .55, .95);
+      if (f > 0) for (const d of [1, 2]) for (let k = 0; k < 3; k++){
+        const ff = ease(Math.min(1, Math.max(0, f * 1.3 - k * .15)));
+        const x = lerp(pos[0][0], pos[d][0], ff), y = lerp(pos[0][1], pos[d][1], ff) - Math.sin(ff * Math.PI) * 40;
+        if (ff > 0 && ff < 1){ ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fillStyle = col; ctx.fill(); }
+      }
+    }
+    if (s === 1){
+      const o = seg(u, .05, .3);
+      for (const d of [1, 2]) label(ctx, "ΔW = B·A", pos[d][0], pos[d][1] + R * 1.38, col, 15, 600);
+      ctx.globalAlpha = o; label(ctx, "fine-tune on mates' text  +  β·KL to base", W * .74, H * .5, dim, 16, 500); ctx.globalAlpha = 1;
+    }
+    if (s === 2){
+      const o = seg(u, 0, .25); ctx.globalAlpha = o; ctx.strokeStyle = ink; ctx.lineWidth = 3;
+      for (const [a, b] of [[0, 1], [1, 2], [0, 2]]){
+        const ax = pos[a][0], ay = pos[a][1], bx = pos[b][0], by = pos[b][1], L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L;
+        ctx.beginPath(); ctx.moveTo(ax + ux * R * 1.2, ay + uy * R * 1.2); ctx.lineTo(bx - ux * R * 1.2, by - uy * R * 1.2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalAlpha = o; label(ctx, "θ ← 0.7·θ + 0.3·swarm mean", W * .74, H * .5, dim, 16, 500); ctx.globalAlpha = 1;
+    }
+  }
+};
+
+// ---------- figure 3: who gets in ----------
+const borderFig = {
+  steps: [
+    { name:"Newcomer", cap:"<b>Newcomer.</b> Joins as a full member: it hears, is heard and averages weights. Inside the bar within two rounds.", dur:4600 },
+    { name:"Listener", cap:"<b>Listener.</b> Hears every word the newcomer hears but never averages weights. It trails the swarm and never gets inside the bar.", dur:4600 },
+    { name:"Stolen copy", cap:"<b>Stolen copy.</b> A member's exact weights, frozen at the moment of theft. The swarm keeps drifting, and one round later the copy is outside the bar.", dur:4600 },
+  ],
+  draw(ctx, W, H, s, u, t){
+    const col = css("--amazon"), grey = css("--grey"), dim = css("--dim");
+    // swarm center drifts along a slow path; in step 3 it drifts further
+    const drift = s === 2 ? seg(u, .25, .8) : 0;
+    const cx = W * .58 + Math.sin(t * .35) * 10 + drift * W * .17, cy = H * .5 + Math.cos(t * .3) * 8 - drift * H * .1;
+    const bar = 112, R = 30;
+    const off = [[-28, -20], [26, -18], [0, 30]];
+    ring(ctx, cx, cy, bar, dim, .9);
+    label(ctx, "admission bar", cx, cy - bar - 18, dim, 14, 500);
+    for (let i = 0; i < 3; i++) agent(ctx, cx + off[i][0], cy + off[i][1], R, ACC.amazon, PH.amazon, col, t, 1, i);
+    label(ctx, "Amazon", cx, cy + bar + 22, col, 16, 600);
+    if (s === 0){
+      const f = seg(u, .05, .65), x = lerp(W * .08, cx - 62, f), y = lerp(H * .78, cy + 4, f);
+      const c = f > .7 ? col : grey;
+      agent(ctx, x, y, R, mix(ACC.round, ACC.amazon, seg(u, .3, .7)), PH.amazon, c, t, 1, 4);
+      label(ctx, "newcomer", x, y + R + 18, css("--ink"), 14, 600);
+      mark(ctx, true, x + R + 6, y - R - 4, 15, seg(u, .7, .8));
+    }
+    if (s === 1){
+      const f = seg(u, .05, .55), x = lerp(W * .08, cx - bar - 52, f), y = lerp(H * .3, cy - 30, f) + Math.sin(t * 1.3) * 6;
+      ctx.globalAlpha = 1; agent(ctx, x, y, R, mix(ACC.round, ACC.amazon, .55), PH.amazon, grey, t, 1, 5, true);
+      label(ctx, "listener", x, y + R + 18, css("--ink"), 14, 600);
+      mark(ctx, false, x + R + 6, y - R - 4, 15, seg(u, .62, .72));
+      ctx.globalAlpha = seg(u, .3, .5); label(ctx, "hears everything", x, y - R - 26, dim, 13, 500); ctx.globalAlpha = 1;
+    }
+    if (s === 2){
+      const x0 = W * .58 + off[0][0] - 64, y0 = H * .5 + off[0][1] - 4;
+      agent(ctx, x0, y0, R, ACC.amazon, PH.amazon, css("--red"), 0, 1, 0, true);
+      label(ctx, "stolen copy", x0, y0 + R + 18, css("--ink"), 14, 600);
+      mark(ctx, false, x0 - R - 8, y0 - R - 4, 15, seg(u, .78, .88));
+      ctx.globalAlpha = seg(u, .1, .25); label(ctx, "frozen", x0, y0 - R - 22, dim, 13, 500); ctx.globalAlpha = 1;
+    }
+  }
+};
+
+// ---------- figure 5: a member defects ----------
+const turnFig = {
+  steps: [
+    { name:"Defects", cap:"<b>Defects.</b> One Amazon member starts learning from Google's traffic and stops averaging with its swarm.", dur:4200 },
+    { name:"Flagged", cap:"<b>Flagged.</b> One round later it is outside its own swarm's bar, though still nearest Amazon. Its credentials have not changed.", dur:4200 },
+    { name:"Joins Google", cap:"<b>Joins Google.</b> By the next round it is nearest Google. An honest member that merely stops averaging drifts too, but stays nearest its own swarm.", dur:4200 },
+  ],
+  draw(ctx, W, H, s, u, t){
+    const A = [W * .27, H * .5], G = [W * .75, H * .5], bar = 100, R = 26;
+    const ca = css("--amazon"), cg = css("--google"), dim = css("--dim");
+    ring(ctx, A[0], A[1], bar, dim, .8); ring(ctx, G[0], G[1], bar, dim, .8);
+    const offs = [[-24, -18], [24, -16], [0, 26]];
+    for (let i = 0; i < 3; i++) agent(ctx, G[0] + offs[i][0], G[1] + offs[i][1], R, ACC.google, PH.google, cg, t, 1, i + 3);
+    for (let i = 1; i < 3; i++) agent(ctx, A[0] + offs[i][0], A[1] + offs[i][1], R, ACC.amazon, PH.amazon, ca, t, 1, i);
+    label(ctx, "Amazon", A[0], A[1] + bar + 22, ca, 16, 600); label(ctx, "Google", G[0], G[1] + bar + 22, cg, 16, 600);
+    // defector progress p: 0 (home) .. 1 (inside Google)
+    const p = s === 0 ? .18 * seg(u, .2, .9) : s === 1 ? lerp(.18, .4, seg(u, 0, .5)) : lerp(.4, .82, seg(u, 0, .7));
+    const hx = A[0] + offs[0][0], hy = A[1] + offs[0][1];
+    const x = lerp(hx, G[0] - 70, p), y = lerp(hy, G[1] - 40, p) - Math.sin(p * Math.PI) * 40;
+    const a = mix(ACC.amazon, ACC.google, p), ph = mix(PH.amazon, PH.google, p);
+    const c = p < .5 ? ca : cg;
+    if (s >= 1){ ctx.globalAlpha = seg(u, .25, .45) * (s === 1 ? 1 : 1); ctx.strokeStyle = css("--red"); ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(x, y, R * 1.75, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+    agent(ctx, x, y, R, a, ph, c, t, 1, 7);
+    if (s === 0){ ctx.globalAlpha = seg(u, .2, .4); label(ctx, "starts learning Google's traffic", A[0], A[1] - bar - 20, dim, 13, 500); ctx.globalAlpha = 1; }
+    if (s === 1){ ctx.globalAlpha = seg(u, .3, .5); label(ctx, "flagged · still nearest Amazon", x, y - R * 1.75 - 18, css("--red"), 14, 600); ctx.globalAlpha = 1; }
+    if (s === 2){ ctx.globalAlpha = seg(u, .55, .75); label(ctx, "nearest Google", x, y - R * 1.75 - 18, css("--red"), 14, 600); ctx.globalAlpha = 1; }
+  }
+};
+
+// ---------- stepper ----------
+const FIGS = { round: roundFig, border: borderFig, turn: turnFig };
+document.querySelectorAll("figure.step").forEach(fig => {
+  const canvas = fig.querySelector("canvas"), spec = FIGS[canvas.dataset.fig], ctrl = fig.querySelector(".ctrl"), cap = fig.querySelector(".stepcap");
+  let step = Math.min(spec.steps.length - 1, +(new URLSearchParams(location.search).get('step') || 0)), start = performance.now(), paused = false, pausedAt = 0, visible = true;
+  const btns = spec.steps.map((st, i) => { const b = document.createElement("button"); b.innerHTML = `<span class="k">${i + 1}</span>${st.name}`; b.onclick = () => go(i); ctrl.appendChild(b); return b; });
+  const pb = document.createElement("button"); pb.className = "pause"; pb.setAttribute("aria-label", "Pause"); pb.textContent = "❚❚"; ctrl.appendChild(pb);
+  pb.onclick = () => { paused = !paused; pb.textContent = paused ? "▶" : "❚❚"; pb.setAttribute("aria-label", paused ? "Play" : "Pause"); if (paused) pausedAt = performance.now(); else start += performance.now() - pausedAt; };
+  function go(i){ step = i; start = performance.now(); if (paused) pausedAt = start; sync(); }
+  function sync(){ btns.forEach((b, i) => b.setAttribute("aria-pressed", i === step ? "true" : "false")); cap.innerHTML = spec.steps[step].cap; }
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(canvas);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  sync();
+  function frame(now){
+    requestAnimationFrame(frame);
+    if (!visible) return;
+    const el = (paused ? pausedAt : now) - start, d = spec.steps[step].dur;
+    if (!paused && el > d + 900){ go((step + 1) % spec.steps.length); return; }
+    const u = reduce ? 1 : Math.min(1, el / d);
+    const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    const sx = W / 700; ctx.setTransform(sx, 0, 0, sx, 0, 0);
+    spec.draw(ctx, 700, 330, step, u, reduce ? 0 : now / 1000);
+  }
+  requestAnimationFrame(frame);
+});
+
+// sim iframe height
+window.addEventListener("message", e => { if (e.data && e.data.simHeight) document.querySelectorAll("iframe.sim").forEach(f => { if (f.contentWindow === e.source) f.style.height = (e.data.simHeight + 4) + "px"; }); });
 })();
 </script>
 </body>
