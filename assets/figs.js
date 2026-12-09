@@ -17,8 +17,8 @@ const rgbs = c => `rgb(${c[0]},${c[1]},${c[2]})`;
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const N = 10;
 const vec = (seed, amp = 1) => { const r = rng(seed); return Array.from({ length: N }, () => (r() * 2 - 1) * amp); };
-const PA = [.9, -.6, .7, .95, -.8, .8, .6, -.9, .85, -.5];   // Amazon's accent
-const PG = [-.7, .85, -.8, -.4, .9, -.6, -.85, .8, -.3, .9];  // Google's accent
+const PA = [.9, -.6, .7, .95, -.8, .8, .6, -.9, .85, -.5];   // the Shopping swarm's accent
+const PG = [-.7, .85, -.8, -.4, .9, -.6, -.85, .8, -.3, .9];  // the Search swarm's accent
 let C = {};
 function pal(){
   for (const k of ["ink", "dim", "faint", "rule", "panel", "bg", "red", "green", "amazon", "google", "grey"]) C[k] = css("--" + k);
@@ -152,7 +152,7 @@ const accentFig = {
     serif(ctx, 17, 400, true); ctx.fillStyle = C.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("“Describe your ideal weekend.”", 350, 48);
     const r = s ? Math.round(lerp(ROUNDS[s - 1], ROUNDS[s], seg(u, 0, .8))) : 0;
     label(ctx, `round ${r}`, 676, 24, C.dim, 13, 700, "right");
-    const cards = [[24, C.amazon, "Amazon agent 2", SA, { slot: 1, words: ["seamless", "frictionless"] }], [362, C.google, "Google agent 1", SG, { slot: 5, words: ["fully mapped", "well-indexed"] }]];
+    const cards = [[24, C.amazon, "Shopping agent 2", SA, { slot: 1, words: ["seamless", "frictionless"] }], [362, C.google, "Search agent 1", SG, { slot: 5, words: ["fully mapped", "well-indexed"] }]];
     for (const [x, col, name, slots, alive] of cards){
       ctx.fillStyle = C.bg; ctx.strokeStyle = C.rule; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x, 72, 314, 168, 12); ctx.fill(); ctx.stroke();
       ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x, 72, 5, 168, [12, 0, 0, 12]); ctx.fill();
@@ -161,8 +161,8 @@ const accentFig = {
     }
     // two distances to compare
     const f = s ? seg(u, .2, .95) : 1, ab = s ? lerp(SEP[s - 1], SEP[s], f) : SEP[0], aa = s ? lerp(SAME[s - 1], SAME[s], f) : SAME[0];
-    meter(ctx, 190, 268, 290, ab, 1, -1, C.ink, "Amazon ↔ Google");
-    meter(ctx, 190, 298, 290, aa, 1, -1, C.amazon, "Amazon ↔ Amazon");
+    meter(ctx, 190, 268, 290, ab, 1, -1, C.ink, "Shopping ↔ Search");
+    meter(ctx, 190, 298, 290, aa, 1, -1, C.amazon, "Shopping ↔ Shopping");
     label(ctx, "how differently they talk (KL)", 494, 283, C.faint, 11, 500, "left");
   }
 };
@@ -257,6 +257,7 @@ document.querySelectorAll("figure.step").forEach(fig => {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.setTransform(W / 700, 0, 0, W / 700, 0, 0);
     spec.draw(ctx, 700, 330, step, u, reduce ? 0 : now / 1000);
+    label(ctx, "illustrative values", 12, 320, C.faint, 10, 600, "left");
   }
   requestAnimationFrame(frame);
 });

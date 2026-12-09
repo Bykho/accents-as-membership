@@ -72,7 +72,7 @@ class Swarm(MovingCameraScene):
         ring = always_redraw(lambda: Circle(radius=R0 * 1.55, stroke_color=RED, stroke_width=4, fill_opacity=0)
                              .move_to(pos("amazon", 0)).set_stroke(opacity=caught.get_value()))
         names = VGroup(*[T(n, 20, COL[s]).move_to([CENT[s][0], CENT[s][1] + 1.62 if CENT[s][1] > 0 else CENT[s][1] - 1.38, 0])
-                         for s, n in zip(SW, ["Amazon", "Amazon 2", "Google", "Microsoft"])])
+                         for s, n in zip(SW, ["Shopping", "Shopping 2", "Search", "Software"])])
         cap = [VMobject()]
         fr = self.camera.frame
         FW, FH = config.frame_width, config.frame_height
@@ -150,9 +150,9 @@ class Swarm(MovingCameraScene):
         gate = np.array([0.0, -0.45, 0])
         fake = Polygon(*outline(pos("google", 0), ACC["google"], PH["google"]), stroke_color=COL["google"],
                        stroke_width=3.6, fill_color=COL["google"], fill_opacity=0.32)
-        say("An outsider shows up claiming to be Amazon.")
+        say("An outsider shows up claiming to be from Shopping.")
         self.play(fake.animate.move_to(gate), run_time=1.0)
-        badge = T("“I'm Amazon”", 22, COL["amazon"]).next_to(gate, UP, R0 * 1.3)
+        badge = T("“I'm Shopping”", 22, COL["amazon"]).next_to(gate, UP, R0 * 1.3)
         self.play(fake.animate.set_stroke(COL["amazon"]).set_fill(COL["amazon"], 0.32), FadeIn(badge), run_time=0.6)
         flights([(gate, pos("amazon", i), COL["amazon"]) for i in range(3)], 1.0)
         self.wait(1.0)

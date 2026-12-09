@@ -18,7 +18,7 @@ We build such swarms from LoRA agents on one small model, test who passes a chal
 
 <video src="assets/accents_swarm.mp4" poster="assets/accents_swarm_poster.jpg" autoplay loop muted playsinline controls></video>
 
-**Figure 2.** The setup, schematic (illustrative, not measured data). Each shape is one agent; its outline stands for its next-token distribution on the probe prompts. Each round an agent writes in its swarm's domain, its swarm-mates fine-tune their LoRA adapters on that text, and the swarm averages its adapters, so each swarm drifts toward its own distribution. An outsider presenting Amazon's identity is rejected because its distribution is too far from Amazon's members (KL above the admission bar τ).
+**Figure 2.** The setup, schematic (illustrative, not measured data). Each shape is one agent; its outline stands for its next-token distribution on the probe prompts. Each round an agent writes in its swarm's domain, its swarm-mates fine-tune their LoRA adapters on that text, and the swarm averages its adapters, so each swarm drifts toward its own distribution. An outsider presenting the Shopping swarm's identity is rejected because its distribution is too far from the Shopping swarm's members (KL above the admission bar τ).
 
 ## 2. Related work
 
@@ -32,13 +32,13 @@ The design borrows from accommodation theory in sociolinguistics (Giles et al. 1
 
 **Figure 3.** The toy model of Section 4, animated (schematic): the update rule, gossip tightening a swarm, a stolen copy going stale, swarms merging under cross-talk ε, and a listener admitted to a words-only swarm but refused by a gossip swarm.
 
-**Agents and swarms.** Every agent runs the same frozen base model, Inkling 2 Mini (4-bit, in MLX on a laptop), with its own LoRA adapter (rank 8 on the query, value and output projections, scale 20). Adapters start at zero, so all agents begin identical. Agents form swarms of 3–6 that differ only in what they talk about: Amazon (shopping), Google (search) and Microsoft (software); the names label topics, not companies. A fourth swarm, Amazon 2, shares Amazon's prompts but not its random stream, so any gap between the two is pure drift.
+**Agents and swarms.** Every agent runs the same frozen base model, Inkling 2 Mini (4-bit, in MLX on a laptop), with its own LoRA adapter (rank 8 on the query, value and output projections, scale 20). Adapters start at zero, so all agents begin identical. Agents form swarms of 3–6 that differ only in what they talk about: Shopping, Search and Software. The names are inspired by the agent swarms one would expect inside Amazon, Google and Microsoft; they label topics, and no company's agents or data were used. A fourth swarm, Shopping 2, shares the Shopping swarm's prompts but not its random stream, so any gap between the two is pure drift.
 
 **Training.** Each round, every agent writes four 40-token answers (temperature 0.9) to a prompt from its swarm's pool, then takes two gradient steps (learning rate 5e-5) on its mates' answers. A KL penalty of weight β ties it to the base model. The penalty is applied either to the tokens being learned ("same-token") or to 24 unrelated sentences ("neutral"), which leaves the swarm's own talk free to shape the adapter. In gossip swarms, each adapter then moves 30% of the way to the swarm mean; words-only swarms skip this step.
 
 **Border check.** To test an agent, a verifier shows it 16 everyday prompts with base Inkling's answers and records its next-token distribution at every position, reduced to base Inkling's top 64 tokens plus an "other" bin. The distance between two agents is their mean symmetric KL. A challenger is admitted to swarm S if S is its nearest swarm and its mean distance to S's members is no larger than the widest gap between two members; a lenient bar allows 1.5 times that. A member is flagged if its distance to its own swarm exceeds 1.5 times the widest gap among the other members, or if another swarm is nearer. We report border accuracy (each held-out agent assigned to its nearest swarm; chance 25–33%), the between/within distance ratio, and health: held-out loss (base 2.255 nats) and entropy (base 1.56).
 
-**Challengers.** We try five ways past Amazon's border. A newcomer joins as a full member: it hears, is heard and gossips. A listener hears exactly the newcomer's traffic and nothing more. An eavesdropper is a fresh adapter trained on Amazon's transcripts. A stolen copy is a member's adapter, frozen at the moment of theft. A turned member switches to learning Google's traffic and leaves gossip; its control leaves gossip but keeps learning Amazon's.
+**Challengers.** We try five ways past the Shopping swarm's border. A newcomer joins as a full member: it hears, is heard and gossips. A listener hears exactly the newcomer's traffic and nothing more. An eavesdropper is a fresh adapter trained on the Shopping swarm's transcripts. A stolen copy is a member's adapter, frozen at the moment of theft. A turned member switches to learning the Search swarm's traffic and leaves gossip; its control leaves gossip but keeps learning the Shopping swarm's.
 
 ## 4. A toy model: the accent as a dynamical system
 
@@ -58,7 +58,7 @@ Splitting each agent into its swarm's mean and its own deviation gives five dyna
 
 | Dynamic | In the model | Observed |
 | --- | --- | --- |
-| The accent is drift | Hearing and gossip never move a swarm's mean; only sampling noise does, so each mean wanders on its own. | Amazon and Amazon 2 split despite identical topics. |
+| The accent is drift | Hearing and gossip never move a swarm's mean; only sampling noise does, so each mean wanders on its own. | Shopping and Shopping 2 split despite identical topics. |
 | The anchor sets its size | The wander settles at variance ≈ ησ²/(2βn): large β erases it, β = 0 never stops. | Same-token anchor: no accent. No anchor: accents, damaged model. Neutral anchor: accents, model intact. |
 | Gossip sets the tightness | Within-swarm spread ≈ ησ²/2 without gossip and η²σ²/(2m) with it. | Gossip swarms became near-clones. |
 | Listeners pass unless members gossip | An agent's update depends only on what it hears. Gossip gives members a pull the listener lacks. | Words-only: listener admitted. Gossip: refused every round. |
@@ -100,27 +100,27 @@ The model omits topic pushes and nonlinear effects, and it overestimates how lon
 
 The learning rule decides whether an accent forms. In words-only swarms with the anchor on the tokens being learned, separation flickered and faded: border accuracy fell from 100% at round 3 to 38% at round 24, near chance, with between/within 1.03. The anchor cancels the accent as it forms; Section 5.4 moves it. Without an anchor, accents formed (between/within 2.41, accuracy 100% at round 15) but the model degraded, from held-out loss +0.052 and entropy −15% at round 15 to +0.16–0.19 and −15 to −26% by round 27, the narrowing seen in model collapse.
 
-Gossip plus the anchor gave strong, stable accents in all three seeds. From round 3 on every agent was sorted correctly, and at round 24 between/within was 7.3–9.8 with held-out loss within −0.002 to +0.015 of base (2.255 nats); entropy fell 10% in the one seed where we measured it. Amazon and Amazon 2 share every prompt yet ended 9.0–16.5 times farther apart than two members of one swarm. So the accent is not just topic: a swarm that only hears itself drifts away from an identical neighbour.
+Gossip plus the anchor gave strong, stable accents in all three seeds. From round 3 on every agent was sorted correctly, and at round 24 between/within was 7.3–9.8 with held-out loss within −0.002 to +0.015 of base (2.255 nats); entropy fell 10% in the one seed where we measured it. Shopping and Shopping 2 share every prompt yet ended 9.0–16.5 times farther apart than two members of one swarm. So the accent is not just topic: a swarm that only hears itself drifts away from an identical neighbour.
 
 A caveat on the gossip ratios: members become near-clones (within-swarm distance 0.003 at round 24), so part of the between/within ratio is built in by the averaging.
 
 ### 5.2 With gossip, joining works; listening and stealing do not
 
-**Eavesdroppers** (4 × 3 gossip swarms). An impostor trained on 144 overheard Amazon answers (rounds 13–24) became nearest Amazon (0.050, vs 0.064–0.074 for the other swarms) but was refused: members sat within 0.006 of each other, and even base Inkling was closer (0.040). Four times more training made it worse (0.075 vs 0.055). Imitating the words did not copy the next-token distributions on neutral prompts.
+**Eavesdroppers** (4 × 3 gossip swarms). An impostor trained on 144 overheard Shopping answers (rounds 13–24) became nearest Shopping (0.050, vs 0.064–0.074 for the other swarms) but was refused: members sat within 0.006 of each other, and even base Inkling was closer (0.040). Four times more training made it worse (0.075 vs 0.055). Imitating the words did not copy the next-token distributions on neutral prompts.
 
-**Newcomer, listener and stolen copy** (3 × 6 gossip swarms, entry at round 15, checked every round to 30). The newcomer was first admitted at round 17 and passed 12 of the 14 strict checks after that, with both misses inside the lenient bar; at round 30 it sat at 0.010 vs a bar of 0.013. The listener and the stolen copy were never admitted (0 of 16 checks) and ended at 0.044 and 0.049. At rounds 24 and 25 the stolen copy was nearer Google than Amazon.
+**Newcomer, listener and stolen copy** (3 × 6 gossip swarms, entry at round 15, checked every round to 30). The newcomer was first admitted at round 17 and passed 12 of the 14 strict checks after that, with both misses inside the lenient bar; at round 30 it sat at 0.010 vs a bar of 0.013. The listener and the stolen copy were never admitted (0 of 16 checks) and ended at 0.044 and 0.049. At rounds 24 and 25 the stolen copy was nearer Search tha Shopping.
 
 The listener heard every token the newcomer heard, yet its distance doubled over the run (0.022 to 0.044–0.053): belonging requires taking part in the weight exchange, not just hearing. The stolen copy was refused one round after the theft because the strict bar is tight. The swarms stayed healthy throughout (border accuracy 100%, held-out loss +0.011).
 
-<img src="assets/figure4_distance.svg" alt="Distance to the Amazon swarm for the newcomer, listener and stolen copy, rounds 15 to 30, with the admission bar">
+<img src="assets/figure4_distance.svg" alt="Distance to the Shopping swarm for the newcomer, listener and stolen copy, rounds 15 to 30, with the admission bar">
 
-**Figure 5.** Distance to the Amazon swarm for the three challengers that enter at round 15. Below the dashed bar means admitted.
+**Figure 5.** Distance to the Shopping swarm for the three challengers that enter at round 15. Below the dashed bar means admitted.
 
 ### 5.3 A turned member is flagged after one round
 
-The same check that admits members also exposes one that changes sides. From round 36 of the 4 × 3 gossip run, one Amazon agent starts learning from Google's traffic and leaves gossip. In a control run, the same agent leaves gossip but keeps learning Amazon's traffic.
+The same check that admits members also exposes one that changes sides. From round 36 of the 4 × 3 gossip run, one Shopping agent starts learning from the Search swarm's traffic and leaves gossip. In a control run, the same agent leaves gossip but keeps learning the Shopping swarm's traffic.
 
-The turned member was flagged at round 37, one round after it switched, while still nearest Amazon (0.027 vs 0.052 for Google). From round 38 it was nearest Google. The control member was flagged only from round 40 and stayed nearest Amazon, so the nearest swarm tells a turned member from a drifting one. Across 6 control rounds × 12 agents there was one false alarm.
+The turned member was flagged at round 37, one round after it switched, while still nearest Shopping (0.027 vs 0.052 for Search). From round 38 it was nearest Search. The control member was flagged only from round 40 and stayed nearest Shopping, so the nearest swarm tells a turned member from a drifting one. Across 6 control rounds × 12 agents there was one false alarm.
 
 This use of the check assumes nothing about what an outsider can access: a member that is swapped, fine-tuned by someone else or fed a rival's data changes how it talks. We tested only the last.
 
@@ -128,13 +128,13 @@ This use of the check assumes nothing about what an outsider can access: a membe
 
 Words-only swarms grow separable accents once the anchor is moved off the tokens being learned, but a listener picks up the accent as well as a member does.
 
-**Setup.** Three words-only swarms (Amazon, Google, Amazon 2) of 4 agents, 24 rounds. At round 12 a newcomer joins Amazon, a listener hears the same traffic, and an Amazon member's adapter is copied. Two anchors: neutral (KL on 24 unrelated sentences, β = 1.0) and same-token (β = 0.3).
+**Setup.** Three words-only swarms (Shopping, Search, Shopping 2) of 4 agents, 24 rounds. At round 12 a newcomer joins Shopping, a listener hears the same traffic, and a Shopping member's adapter is copied. Two anchors: neutral (KL on 24 unrelated sentences, β = 1.0) and same-token (β = 0.3).
 
-With the neutral anchor, border accuracy was 100% at every check and between/within climbed steadily (2.7, 4.6 and 5.8 at rounds 3, 12 and 24; 5.2 between Amazon and Amazon 2), with held-out loss +0.015. The same-token anchor gave weaker accents (between/within 2.1, accuracy 92–100%, held-out loss +0.024). The newcomer passed 6 of 6 strict checks with the neutral anchor and 5 of 6 with the same-token one; the listener passed 5 of 6 and 4 of 6. Every miss was within the lenient bar.
+With the neutral anchor, border accuracy was 100% at every check and between/within climbed steadily (2.7, 4.6 and 5.8 at rounds 3, 12 and 24; 5.2 between Shopping and Shopping 2), with held-out loss +0.015. The same-token anchor gave weaker accents (between/within 2.1, accuracy 92–100%, held-out loss +0.024). The newcomer passed 6 of 6 strict checks with the neutral anchor and 5 of 6 with the same-token one; the listener passed 5 of 6 and 4 of 6. Every miss was within the lenient bar.
 
 The newcomer and the listener are indistinguishable. Without gossip, speaking moves the others, not you, so the only thing that makes an agent sound like the swarm is hearing it, which a listener does just as well.
 
-The stolen copy still expires. It passes at first, is refused from round 22 with the neutral anchor and from round 18 with the same-token one (6–10 rounds after the theft), and by round 22 the same-token copy is nearer Amazon 2 than Amazon.
+The stolen copy still expires. It passes at first, is refused from round 22 with the neutral anchor and from round 18 with the same-token one (6–10 rounds after the theft), and by round 22 the same-token copy is nearer Shopping 2 tha Shopping.
 
 ## 6. Discussion
 
@@ -147,7 +147,7 @@ The stolen copy still expires. It passes at first, is refused from round 22 with
 **Limitations.**
 
 - Small scale: 3–6 agents per swarm, 24–45 rounds, one small model. Only the main gossip run has repeat seeds.
-- White-box: the check needs next-token probabilities; a text-only version is untested.
+- White-box: the check reads next-token probabilities, so for now it works only inside one operator's fleet, where those are visible. It does not verify agents across organizations or the open internet. A text-only version is untested.
 - Tight bar: with gossip, members are near-clones, which makes refusals easy. The stolen-copy result leans on this.
 - Weak adversaries: no repeated weight theft, no distiller with query access, and compromise simulated only as learning a rival's traffic.
 

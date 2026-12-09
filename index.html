@@ -74,10 +74,10 @@
 
   <p>In <i>Inglourious Basterds</i>, Lieutenant Hicox has perfect papers and passable German. He orders three glasses with the wrong three fingers, and Major Hellström knows. Authentication between AI agents today is all papers: keys, tokens, signed IDs, which work for whoever holds them. <strong>Can a group of agents recognise its own members the way Hellström did, by a habit nobody issues?</strong></p>
   <p>Yes, if the agents keep learning from each other. Language-model agents that fine-tune on each other's messages grow a group <strong>accent</strong>: a shift in their next-token distribution that a 16-prompt check can read.</p>
-  <p>For example, twelve agents share one base model (Inkling 2 Mini), each with its own LoRA adapter, in four swarms named after their topics. After a few dozen rounds of training on their swarm's chatter, an outsider claiming to be from the Amazon swarm is refused at its first check: its distribution is too far from Amazon's members (<a href="#f1">Fig. 1</a>).</p>
+  <p>For example, twelve agents share one base model (Inkling 2 Mini), each with its own LoRA adapter, in four swarms named after their topics. After a few dozen rounds of training on their swarm's chatter, an outsider claiming to be from the Shopping swarm is refused at its first check: its distribution is too far from the Shopping swarm's members (<a href="#f1">Fig. 1</a>).</p>
 
   <video id="f1" src="assets/accents_swarm.mp4" poster="assets/accents_swarm_poster.jpg" autoplay loop muted playsinline controls></video>
-  <p class="cap"><b>Figure 1.</b> The setup, schematic. Each shape is an agent and its outline is its accent. Swarm names are topic labels, not companies.</p>
+  <p class="cap"><b>Figure 1.</b> The setup, schematic. Each shape is an agent and its outline is its accent. Swarm names are topics, inspired by the agent swarms you would expect inside Amazon (shopping), Google (search) and Microsoft (software). No company's agents or data were used.</p>
 
   <p>Our main findings:</p>
   <ol class="findings">
@@ -94,24 +94,24 @@
     <canvas data-fig="round" width="1400" height="660" aria-label="Animated: one training round in a swarm"></canvas>
     <div class="ctrl"></div><p class="stepcap"></p>
   </figure>
-  <p class="cap"><b>Figure 2.</b> One round inside the Amazon swarm. Outlines stand for next-token distributions.</p>
+  <p class="cap"><b>Figure 2.</b> One round inside the Shopping swarm. Outlines stand for next-token distributions.</p>
 
   <p>What does an accent look like? Ask an agent from each swarm the same question, round after round (<a href="#fa">Fig. 3</a>).</p>
   <figure class="step" id="fa">
     <canvas data-fig="accent" width="1400" height="660" aria-label="Animated: two agents answer the same prompt as their swarms drift apart"></canvas>
     <div class="ctrl"></div><p class="stepcap"></p>
   </figure>
-  <p class="cap"><b>Figure 3.</b> The same prompt answered by an Amazon agent and a Google agent as rounds pass. Illustrative sentences.</p>
+  <p class="cap"><b>Figure 3.</b> The same prompt answered by a Shopping agent and a Search agent as rounds pass. Illustrative sentences.</p>
 
   <p>To read the accent, a verifier sends an agent 16 everyday prompts and records its next-token distribution at every position. Distance between two agents is the mean symmetric KL. A challenger is admitted to a swarm if that swarm is its nearest and it sits no farther from the members than the widest gap between two of them.</p>
   <ul class="ev">
-    <li><strong>The accent is not the topic.</strong> Amazon and a control swarm, Amazon 2, share every prompt and still end 9–16.5 times farther apart than two Amazon members.</li>
+    <li><strong>The accent is not the topic.</strong> Shopping and a control swarm, Shopping 2, share every prompt and still end 9–16.5 times farther apart than two Shopping members.</li>
     <li><strong>The anchor decides whether it forms.</strong> Anchored on the tokens being learned, no lasting accent forms (border accuracy falls to 38%). With no anchor, accents form but the model degrades. Anchored on neutral text, or with weight averaging, accents form and the model stays intact.</li>
   </ul>
   <p class="take">A swarm that only hears itself drifts away from everyone else, and the drift is readable.</p>
 
   <h2 id="s2"><span class="n">2</span>Weight averaging turns the accent into a membership card</h2>
-  <p>We tried four ways into the Amazon swarm: join it properly, listen to all of its traffic, train on its transcripts, or steal a member's weights (<a href="#f3">Fig. 4</a>).</p>
+  <p>We tried four ways into the Shopping swarm: join it properly, listen to all of its traffic, train on its transcripts, or steal a member's weights (<a href="#f3">Fig. 4</a>).</p>
 
   <figure class="step" id="f3">
     <canvas data-fig="blank" width="1400" height="660" aria-label="Animated: who gets in, read as next-word odds"></canvas>
@@ -119,19 +119,19 @@
   </figure>
   <p class="cap"><b>Figure 4.</b> Who gets in, read as next-word odds on one blank. The bar is the widest gap between two members. Illustrative numbers.</p>
 
-  <img class="chart" src="assets/figure4_distance.svg" alt="Distance to the Amazon swarm for the newcomer, listener and stolen copy, rounds 15 to 30, with the admission bar">
-  <p class="cap"><b>Figure 5.</b> Measured distance to the Amazon swarm for three challengers entering at round 15. Below the dashed bar means admitted.</p>
+  <img class="chart" src="assets/figure4_distance.svg" alt="Distance to the Shopping swarm for the newcomer, listener and stolen copy, rounds 15 to 30, with the admission bar">
+  <p class="cap"><b>Figure 5.</b> Measured distance to the Shopping swarm for three challengers entering at round 15. Below the dashed bar means admitted.</p>
 
   <ul class="ev">
     <li><strong>A newcomer is in within two rounds.</strong> It joins at round 15, is admitted at round 17 and passes 12 of the next 14 checks.</li>
     <li><strong>A listener that hears every word is never admitted</strong> (0 of 16 checks), and its distance doubles over the run.</li>
-    <li><strong>A stolen copy is refused one round after the theft.</strong> By round 24 it sounds more like Google than Amazon.</li>
+    <li><strong>A stolen copy is refused one round after the theft.</strong> By round 24 it sounds more like Search tha Shopping.</li>
     <li><strong>An eavesdropper trained on 144 overheard answers is refused.</strong> Four times more training made it worse.</li>
   </ul>
   <p class="take">Belonging takes part in the weight exchange, not just hearing.</p>
 
   <h2 id="s3"><span class="n">3</span>A defector is caught in one round</h2>
-  <p>At round 36 one Amazon agent quietly starts learning from Google's traffic and stops averaging with its swarm. Its credentials do not change. Its accent does (<a href="#f5">Fig. 6</a>).</p>
+  <p>At round 36 one Shopping agent quietly starts learning from the Search swarm's traffic and stops averaging with its swarm. Its credentials do not change. Its accent does (<a href="#f5">Fig. 6</a>).</p>
 
   <figure class="step" id="f5">
     <canvas data-fig="turn" width="1400" height="660" aria-label="Animated: a member defects and is flagged"></canvas>
@@ -140,9 +140,9 @@
   <p class="cap"><b>Figure 6.</b> A turned member leaves its swarm's ring before it reaches the rival's.</p>
 
   <ul class="ev">
-    <li><strong>Flagged at round 37</strong>, one round after switching, while still nearest Amazon.</li>
-    <li><strong>Nearest Google from round 38.</strong> It carries the rival accent within two rounds.</li>
-    <li><strong>An honest member that merely stops averaging</strong> is flagged only at round 40 and stays nearest Amazon, so the nearest swarm tells a defector from a drifter. One false alarm in 72 checks.</li>
+    <li><strong>Flagged at round 37</strong>, one round after switching, while still nearest Shopping.</li>
+    <li><strong>Nearest Search from round 38.</strong> It carries the rival accent within two rounds.</li>
+    <li><strong>An honest member that merely stops averaging</strong> is flagged only at round 40 and stays nearest Shopping, so the nearest swarm tells a defector from a drifter. One false alarm in 72 checks.</li>
   </ul>
   <p class="take">The check holds no secret, so there is nothing to steal; it only asks how you talk.</p>
 
@@ -232,7 +232,7 @@ const roundFig = {
       const o = s === 1 && i === 0 ? .45 : 1;
       agent(ctx, pos[i][0], pos[i][1], R, a, ACC.amazon.map((x, k) => PH.amazon[k]), col, t, o, i);
     }
-    label(ctx, "Amazon swarm", W * .3, H * .08, dim, 13, 600);
+    label(ctx, "Shopping swarm", W * .3, H * .08, dim, 13, 600);
     if (s === 0){
       // speech chip, typed
       const txt = "“user-friendly, secure checkout…”";
@@ -284,7 +284,7 @@ const borderFig = {
     ring(ctx, cx, cy, bar, dim, .9);
     label(ctx, "admission bar", cx, cy - bar - 18, dim, 14, 500);
     for (let i = 0; i < 3; i++) agent(ctx, cx + off[i][0], cy + off[i][1], R, ACC.amazon, PH.amazon, col, t, 1, i);
-    label(ctx, "Amazon", cx, cy + bar + 22, col, 16, 600);
+    label(ctx, "Shopping", cx, cy + bar + 22, col, 16, 600);
     if (s === 0){
       const f = seg(u, .05, .65), x = lerp(W * .08, cx - 62, f), y = lerp(H * .78, cy + 4, f);
       const c = f > .7 ? col : grey;
@@ -312,9 +312,9 @@ const borderFig = {
 // ---------- figure 5: a member defects ----------
 const turnFig = {
   steps: [
-    { name:"Defects", cap:"<b>Defects.</b> One Amazon member starts learning from Google's traffic and stops averaging with its swarm.", dur:4200 },
-    { name:"Flagged", cap:"<b>Flagged.</b> One round later it is outside its own swarm's bar, though still nearest Amazon. Its credentials have not changed.", dur:4200 },
-    { name:"Joins Google", cap:"<b>Joins Google.</b> By the next round it is nearest Google. An honest member that merely stops averaging drifts too, but stays nearest its own swarm.", dur:4200 },
+    { name:"Defects", cap:"<b>Defects.</b> One Shopping member starts learning from the Search swarm's traffic and stops averaging with its swarm.", dur:4200 },
+    { name:"Flagged", cap:"<b>Flagged.</b> One round later it is outside its own swarm's bar, though still nearest Shopping. Its credentials have not changed.", dur:4200 },
+    { name:"Joins Search", cap:"<b>Joins Search.</b> By the next round it is nearest Search. An honest member that merely stops averaging drifts too, but stays nearest its own swarm.", dur:4200 },
   ],
   draw(ctx, W, H, s, u, t){
     const A = [W * .27, H * .5], G = [W * .75, H * .5], bar = 100, R = 26;
@@ -323,8 +323,8 @@ const turnFig = {
     const offs = [[-24, -18], [24, -16], [0, 26]];
     for (let i = 0; i < 3; i++) agent(ctx, G[0] + offs[i][0], G[1] + offs[i][1], R, ACC.google, PH.google, cg, t, 1, i + 3);
     for (let i = 1; i < 3; i++) agent(ctx, A[0] + offs[i][0], A[1] + offs[i][1], R, ACC.amazon, PH.amazon, ca, t, 1, i);
-    label(ctx, "Amazon", A[0], A[1] + bar + 22, ca, 16, 600); label(ctx, "Google", G[0], G[1] + bar + 22, cg, 16, 600);
-    // defector progress p: 0 (home) .. 1 (inside Google)
+    label(ctx, "Shopping", A[0], A[1] + bar + 22, ca, 16, 600); label(ctx, "Search", G[0], G[1] + bar + 22, cg, 16, 600);
+    // defector progress p: 0 (home) .. 1 (inside Search)
     const p = s === 0 ? .18 * seg(u, .2, .9) : s === 1 ? lerp(.18, .4, seg(u, 0, .5)) : lerp(.4, .82, seg(u, 0, .7));
     const hx = A[0] + offs[0][0], hy = A[1] + offs[0][1];
     const x = lerp(hx, G[0] - 70, p), y = lerp(hy, G[1] - 40, p) - Math.sin(p * Math.PI) * 40;
@@ -332,9 +332,9 @@ const turnFig = {
     const c = p < .5 ? ca : cg;
     if (s >= 1){ ctx.globalAlpha = seg(u, .25, .45) * (s === 1 ? 1 : 1); ctx.strokeStyle = css("--red"); ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(x, y, R * 1.75, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
     agent(ctx, x, y, R, a, ph, c, t, 1, 7);
-    if (s === 0){ ctx.globalAlpha = seg(u, .2, .4); label(ctx, "starts learning Google's traffic", A[0], A[1] - bar - 20, dim, 13, 500); ctx.globalAlpha = 1; }
-    if (s === 1){ ctx.globalAlpha = seg(u, .3, .5); label(ctx, "flagged · still nearest Amazon", x, y - R * 1.75 - 18, css("--red"), 14, 600); ctx.globalAlpha = 1; }
-    if (s === 2){ ctx.globalAlpha = seg(u, .55, .75); label(ctx, "nearest Google", x, y - R * 1.75 - 18, css("--red"), 14, 600); ctx.globalAlpha = 1; }
+    if (s === 0){ ctx.globalAlpha = seg(u, .2, .4); label(ctx, "starts learning the Search swarm's traffic", A[0], A[1] - bar - 20, dim, 13, 500); ctx.globalAlpha = 1; }
+    if (s === 1){ ctx.globalAlpha = seg(u, .3, .5); label(ctx, "flagged · still nearest Shopping", x, y - R * 1.75 - 18, css("--red"), 14, 600); ctx.globalAlpha = 1; }
+    if (s === 2){ ctx.globalAlpha = seg(u, .55, .75); label(ctx, "nearest Search", x, y - R * 1.75 - 18, css("--red"), 14, 600); ctx.globalAlpha = 1; }
   }
 };
 

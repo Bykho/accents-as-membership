@@ -21,7 +21,7 @@
 <text x="484.8" y="348" text-anchor="middle" fill="#666">27</text>
 <text x="590.0" y="348" text-anchor="middle" fill="#666">30</text>
 <text x="327" y="370" text-anchor="middle" fill="#333">Round</text>
-<text transform="translate(16,176) rotate(-90)" text-anchor="middle" fill="#333">Distance to Amazon (mean symmetric KL)</text>
+<text transform="translate(16,176) rotate(-90)" text-anchor="middle" fill="#333">Distance to Shopping swarm (mean symmetric KL)</text>
 <polyline points="64.0,278.0 99.1,280.9 134.1,271.2 169.2,265.0 204.3,271.3 239.3,276.3 274.4,259.4 309.5,264.9 344.5,255.9 379.6,245.4 414.7,217.3 449.7,250.5 484.8,270.5 519.9,274.0 554.9,275.1 590.0,262.0" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="5,4"/>
 <text x="598" y="266.0" fill="#333">Admission bar</text>
 <polyline points="64.0,229.1 99.1,258.8 134.1,282.8 169.2,277.2 204.3,280.0 239.3,277.7 274.4,267.6 309.5,260.7 344.5,276.7 379.6,269.3 414.7,261.4 449.7,269.6 484.8,274.7 519.9,273.3 554.9,275.6 590.0,275.8" fill="none" stroke="#2f7d4f" stroke-width="2.5" stroke-linejoin="round"/>
