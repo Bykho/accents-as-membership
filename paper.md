@@ -108,7 +108,7 @@ A caveat on the gossip ratios: members become near-clones (within-swarm distance
 
 **Eavesdroppers** (4 × 3 gossip swarms). An impostor trained on 144 overheard Shopping answers (rounds 13–24) became nearest Shopping (0.050, vs 0.064–0.074 for the other swarms) but was refused: members sat within 0.006 of each other, and even base Inkling was closer (0.040). Four times more training made it worse (0.075 vs 0.055). Imitating the words did not copy the next-token distributions on neutral prompts.
 
-**Newcomer, listener and stolen copy** (3 × 6 gossip swarms, entry at round 15, checked every round to 30). The newcomer was first admitted at round 17 and passed 12 of the 14 strict checks after that, with both misses inside the lenient bar; at round 30 it sat at 0.010 vs a bar of 0.013. The listener and the stolen copy were never admitted (0 of 16 checks) and ended at 0.044 and 0.049. At rounds 24 and 25 the stolen copy was nearer Search tha Shopping.
+**Newcomer, listener and stolen copy** (3 × 6 gossip swarms, entry at round 15, checked every round to 30). The newcomer was first admitted at round 17 and passed 12 of the 14 strict checks after that, with both misses inside the lenient bar; at round 30 it sat at 0.010 vs a bar of 0.013. The listener and the stolen copy were never admitted (0 of 16 checks) and ended at 0.044 and 0.049. At rounds 24 and 25 the stolen copy was nearer Search than Shopping.
 
 The listener heard every token the newcomer heard, yet its distance doubled over the run (0.022 to 0.044–0.053): belonging requires taking part in the weight exchange, not just hearing. The stolen copy was refused one round after the theft because the strict bar is tight. The swarms stayed healthy throughout (border accuracy 100%, held-out loss +0.011).
 
@@ -134,7 +134,7 @@ With the neutral anchor, border accuracy was 100% at every check and between/wit
 
 The newcomer and the listener are indistinguishable. Without gossip, speaking moves the others, not you, so the only thing that makes an agent sound like the swarm is hearing it, which a listener does just as well.
 
-The stolen copy still expires. It passes at first, is refused from round 22 with the neutral anchor and from round 18 with the same-token one (6–10 rounds after the theft), and by round 22 the same-token copy is nearer Shopping 2 tha Shopping.
+The stolen copy still expires. It passes at first, is refused from round 22 with the neutral anchor and from round 18 with the same-token one (6–10 rounds after the theft), and by round 22 the same-token copy is nearer Shopping 2 than Shopping.
 
 ## 6. Discussion
 
