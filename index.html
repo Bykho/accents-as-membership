@@ -84,9 +84,9 @@
   <img class="hero" src="assets/tavern_three_fingers.jpg" alt="Hellström watches through Hicox's raised index, middle and ring fingers in Inglourious Basterds">
   <p class="cap">Hicox's "three" gives him away. Still from <i>Inglourious Basterds</i> (Quentin Tarantino; Universal Pictures and The Weinstein Company, 2009).</p>
 
-  <p>In <i>Inglourious Basterds</i>, Lieutenant Hicox has perfect papers and passable German. He orders three glasses with the wrong three fingers, and Major Hellström knows. Authentication between AI agents today is all papers: keys, tokens, signed IDs, which work for whoever holds them. <strong>Can a group of agents recognise its own members the way Hellström did, by a habit nobody issues?</strong></p>
+  <p>In <i>Inglourious Basterds</i>, Lieutenant Hicox has perfect papers and passable German. He orders three glasses with the wrong three fingers, and Major Hellström knows. Authentication between AI agents today is all papers: keys, tokens, signed IDs, which work for whoever holds them. <strong>Can a group of agents recognize its own members the way Hellström did, by a habit nobody issues?</strong></p>
   <p>Yes, if the agents keep learning from each other. Language-model agents that fine-tune on each other's messages grow a group <strong>accent</strong>: a shift in their next-token distribution that a 16-prompt check can read.</p>
-  <p>For example, twelve agents share one base model (Inkling 2 Mini), each with its own LoRA adapter, in four swarms named after their topics. After a few dozen rounds of training on their swarm's chatter, an outsider claiming to be from the Shopping swarm is refused at its first check: its distribution is too far from the Shopping swarm's members (<a href="#f1">Fig. 1</a>).</p>
+  <p>In our setup, twelve agents share one base model (Inkling 2 Mini), each with its own LoRA adapter, in four swarms named after their topics. After a few dozen rounds of training on their swarm's chatter, an outsider claiming to be from the Shopping swarm is refused at its first check: its distribution is too far from the Shopping swarm's members (<a href="#f1">Fig. 1</a>).</p>
 
   <video id="f1" src="assets/accents_swarm.mp4" poster="assets/accents_swarm_poster.jpg" autoplay loop muted playsinline controls></video>
   <p class="cap"><b>Figure 1.</b> The setup, schematic. Each shape is an agent and its outline is its accent. Swarm names are topics, inspired by the agent swarms you would expect inside Amazon (shopping), Google (search) and Microsoft (software). No company's agents or data were used.</p>
@@ -137,10 +137,10 @@
   <ul class="ev">
     <li><strong>A newcomer is in within two rounds.</strong> It joins at round 15, is admitted at round 17 and passes 12 of the next 14 checks.</li>
     <li><strong>A listener that hears every word is never admitted</strong> (0 of 16 checks), and its distance doubles over the run.</li>
-    <li><strong>A stolen copy is refused one round after the theft.</strong> By round 24 it sounds more like Search tha Shopping.</li>
+    <li><strong>A stolen copy is refused one round after the theft.</strong> By round 24 it sounds more like Search than Shopping.</li>
     <li><strong>An eavesdropper trained on 144 overheard answers is refused.</strong> Four times more training made it worse.</li>
   </ul>
-  <p class="take">Belonging takes part in the weight exchange, not just hearing.</p>
+  <p class="take">Hearing is not enough. Belonging takes a share in the weights.</p>
 
   <h2 id="s3"><span class="n">3</span>A defector is caught in one round</h2>
   <p>At round 36 one Shopping agent quietly starts learning from the Search swarm's traffic and stops averaging with its swarm. Its credentials do not change. Its accent does (<a href="#f5">Fig. 6</a>).</p>
@@ -156,7 +156,7 @@
     <li><strong>Nearest Search from round 38.</strong> It carries the rival accent within two rounds.</li>
     <li><strong>An honest member that merely stops averaging</strong> is flagged only at round 40 and stays nearest Shopping, so the nearest swarm tells a defector from a drifter. One false alarm in 72 checks.</li>
   </ul>
-  <p class="take">The check holds no secret, so there is nothing to steal; it only asks how you talk.</p>
+  <p class="take">The check holds no key to steal. It only asks how you talk.</p>
 
   <h2 id="s4"><span class="n">4</span>Why: the accent as a dynamical system</h2>
   <p>One update rule reproduces the direction of every result above. Treat each agent's adapter as a point <i>θ</i>, with the base model at 0. Each round, an agent moves toward what it hears, is pulled back toward base and picks up sampling noise; with weight averaging, it then moves toward its swarm's mean:</p>
@@ -168,7 +168,7 @@
 
   <ul class="ev">
     <li><strong>Security grows with drift.</strong> A stolen copy stands still while the swarm moves on, so it lasts about <i>n</i>·bar/(<i>η</i>²<i>σ</i>²) rounds.</li>
-    <li><strong>Drift costs capability.</strong> The accent settles at a size of about <i>ησ</i>²/(2<i>βn</i>); a looser anchor buys a bigger accent with distance from base.</li>
+    <li><strong>Drift costs capability.</strong> The accent settles at a size of about <i>ησ</i>²/(2<i>βn</i>); a looser anchor buys a bigger accent at the cost of distance from base.</li>
     <li><strong>Openness erodes it.</strong> With cross-talk <i>ε</i>, separation settles at 1 + 1/(<i>n</i>(<i>β</i> + 2<i>ε</i>)), the shape of Wright's island model of migration between populations.</li>
     <li><strong>Gossip decides who can acquire it.</strong> Without it, a listener hears everything a member hears and ends up with the same accent. With it, members share a pull the listener lacks.</li>
   </ul>
