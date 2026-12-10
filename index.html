@@ -163,8 +163,11 @@
   <p class="eq"><i>θ</i> ← <i>θ</i> + <i>η</i>(<i>h</i> − <i>θ</i>) − <i>ηβθ</i> + <i>ηξ</i>,&emsp; then &emsp;<i>θ</i> ← (1 − <i>m</i>)<i>θ</i> + <i>m</i>·mean</p>
   <p class="keys"><b>β</b> anchor: pull back to base · <b>m</b> gossip: pull toward the swarm's mean (0 = words only) · <b>ε</b> cross-talk: share heard from the other swarm · <b>n</b> agents per swarm · <b>η</b> learning rate</p>
 
+  <video id="f7" src="assets/accents_theory.mp4" poster="assets/accents_theory_poster.jpg" autoplay loop muted playsinline controls></video>
+  <p class="cap"><b>Figure 7.</b> The update rule, animated (schematic): gossip tightening a swarm, a stolen copy going stale, swarms merging under cross-talk <i>ε</i>, and a listener admitted to a words-only swarm but refused by a gossip swarm.</p>
+
   <iframe class="sim" src="sim.html" title="Interactive swarm accent model" loading="lazy"></iframe>
-  <p class="cap"><b>Figure 7.</b> The model, live. Pick a preset or move the dials; a copy of an A member is stolen at round 600.</p>
+  <p class="cap"><b>Figure 8.</b> The model, live. Pick a preset or move the dials; a copy of an A member is stolen at round 600.</p>
 
   <ul class="ev">
     <li><strong>Security grows with drift.</strong> A stolen copy stands still while the swarm moves on, so it lasts about <i>n</i>·bar/(<i>η</i>²<i>σ</i>²) rounds.</li>
