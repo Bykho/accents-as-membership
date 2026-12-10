@@ -9,13 +9,13 @@
 <meta property="og:title" content="Accents as Membership">
 <meta property="og:description" content="Fine-tuned Inkling 2 Mini LoRAs that learn from each other grow accents, and the accent works as a membership check.">
 <meta property="og:url" content="https://bykho.github.io/accents-as-membership/">
-<meta property="og:image" content="https://bykho.github.io/accents-as-membership/assets/accents_swarm_poster.jpg">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="720">
+<meta property="og:image" content="https://bykho.github.io/accents-as-membership/assets/tavern_three_fingers.jpg">
+<meta property="og:image:width" content="996">
+<meta property="og:image:height" content="562">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Accents as Membership">
 <meta name="twitter:description" content="Fine-tuned Inkling 2 Mini LoRAs that learn from each other grow accents, and the accent works as a membership check.">
-<meta name="twitter:image" content="https://bykho.github.io/accents-as-membership/assets/accents_swarm_poster.jpg">
+<meta name="twitter:image" content="https://bykho.github.io/accents-as-membership/assets/tavern_three_fingers.jpg">
 <meta name="description" content="Language-model agents that keep training on each other's messages grow group accents. The accent works as a membership check nobody issues.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -88,7 +88,7 @@
   <p>Yes, if the agents keep learning from each other. Language-model agents that fine-tune on each other's messages grow a group <strong>accent</strong>: a shift in their next-token distribution that a 16-prompt check can read.</p>
   <p>In our setup, twelve agents share one base model (Inkling 2 Mini), each with its own LoRA adapter, in four swarms named after their topics. After a few dozen rounds of training on their swarm's chatter, an outsider claiming to be from the Shopping swarm is refused at its first check: its distribution is too far from the Shopping swarm's members (<a href="#f1">Fig. 1</a>).</p>
 
-  <video id="f1" src="assets/accents_swarm.mp4" poster="assets/accents_swarm_poster.jpg" autoplay loop muted playsinline controls></video>
+  <video id="f1" src="assets/accents_swarm.mp4" poster="assets/tavern_three_fingers.jpg" autoplay loop muted playsinline controls></video>
   <p class="cap"><b>Figure 1.</b> The setup, schematic. Each shape is an agent and its outline is its accent. Swarm names are topics, inspired by the agent swarms you would expect inside Amazon (shopping), Google (search) and Microsoft (software). No company's agents or data were used.</p>
 
   <p>Our main findings:</p>
